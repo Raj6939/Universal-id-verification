@@ -1,41 +1,60 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
+
+const fadeIn = keyframes`
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
 
 const Container = styled.div`
   width: 100%;
   background-color: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: ${fadeIn} 0.5s ease-out;
 `;
 
 const Header = styled.div`
-  padding: 1.5rem;
+  padding: 2rem 1.75rem;
   text-align: center;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #f0f0f0;
 `;
 
 const Content = styled.div`
-  padding: 1.5rem;
+  padding: 2rem 1.75rem;
 `;
 
 const Title = styled.h2`
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-  color: black;
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  color: #26c6da;
   text-align: center;
 `;
 
 const Description = styled.p`
-  color: var(--text-secondary);
-  font-size: 0.85rem;
+  color: #666;
+  font-size: 0.95rem;
   text-align: center;
+  line-height: 1.5;
+`;
+
+const Section = styled.div`
+  margin: 2rem 0;
+`;
+
+const SectionTitle = styled.h3`
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1rem;
 `;
 
 const DateSelector = styled.div`
   display: flex;
-  gap: 0.75rem;
-  margin: 1.5rem 0;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 `;
 
 const FormGroup = styled.div`
@@ -45,10 +64,10 @@ const FormGroup = styled.div`
 `;
 
 const Label = styled.label`
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  margin-bottom: 0.4rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
 `;
 
 const SelectContainer = styled.div`
@@ -57,11 +76,11 @@ const SelectContainer = styled.div`
 
 const Select = styled.select`
   width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  color: black;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  color: #000;
   background-color: white;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -70,43 +89,87 @@ const Select = styled.select`
   -moz-appearance: none;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  background-size: 0.85rem;
-  padding-right: 2rem;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 
   &:focus {
     outline: none;
-    border-color: black;
+    border-color: #26c6da;
+    box-shadow: 0 2px 8px rgba(38, 198, 218, 0.15);
+  }
+
+  &:hover {
+    border-color: #ccc;
   }
 `;
 
+const Input = styled.input`
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 1rem;
+  color: #000;
+  background-color: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+
+  &:focus {
+    outline: none;
+    border-color: #26c6da;
+    box-shadow: 0 2px 8px rgba(38, 198, 218, 0.15);
+  }
+
+  &:hover {
+    border-color: #ccc;
+  }
+`;
+
+const ErrorMessage = styled.div`
+  color: #d32f2f;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+`;
+
+const DateErrorContainer = styled.div`
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+`;
+
 const Button = styled.button`
-  background-color: black;
+  background-color: #26c6da;
   color: white;
   border: none;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 500;
+  padding: 1rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   width: 100%;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 12px rgba(38, 198, 218, 0.25);
 
   &:hover {
-    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(38, 198, 218, 0.35);
   }
 
   &:active {
-    opacity: 0.8;
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(38, 198, 218, 0.2);
   }
 
   &:disabled {
     background-color: #e0e0e0;
     color: #999999;
     cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
   }
 `;
 
@@ -114,6 +177,9 @@ const DateOfBirth = ({ onComplete }) => {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [ageError, setAgeError] = useState('');
 
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const months = [
@@ -123,74 +189,169 @@ const DateOfBirth = ({ onComplete }) => {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
 
-  const handleSubmit = () => {
-    if (day && month && year) {
-      const dateOfBirth = new Date(year, months.indexOf(month), day);
-      onComplete && onComplete(dateOfBirth);
+  const validatePhone = (number) => {
+    // Simple validation for demonstration - in production use more robust validation
+    const phoneRegex = /^\+?[0-9]{10,15}$/;
+    return phoneRegex.test(number);
+  };
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value;
+    setPhoneNumber(value);
+    
+    if (value && !validatePhone(value)) {
+      setPhoneError('Please enter a valid phone number');
+    } else {
+      setPhoneError('');
     }
   };
+
+  const isAtLeast18 = (birthDate) => {
+    const today = new Date();
+    const eighteenYearsAgo = new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
+    return birthDate <= eighteenYearsAgo;
+  };
+
+  const validateAge = () => {
+    if (day && month && year) {
+      const birthDate = new Date(year, months.indexOf(month), day);
+      if (!isAtLeast18(birthDate)) {
+        setAgeError('You must be at least 18 years old');
+        return false;
+      } else {
+        setAgeError('');
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const handleDayChange = (e) => {
+    setDay(e.target.value);
+    if (month && year && e.target.value) {
+      setTimeout(() => validateAge(), 100);
+    }
+  };
+
+  const handleMonthChange = (e) => {
+    setMonth(e.target.value);
+    if (day && year && e.target.value) {
+      setTimeout(() => validateAge(), 100);
+    }
+  };
+
+  const handleYearChange = (e) => {
+    setYear(e.target.value);
+    if (day && month && e.target.value) {
+      setTimeout(() => validateAge(), 100);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (day && month && year && phoneNumber && !phoneError) {
+      const dateOfBirth = new Date(year, months.indexOf(month), day);
+      
+      if (!isAtLeast18(dateOfBirth)) {
+        setAgeError('You must be at least 18 years old');
+        return;
+      }
+      
+      onComplete && onComplete(dateOfBirth, phoneNumber);
+    } else if (phoneNumber && !validatePhone(phoneNumber)) {
+      setPhoneError('Please enter a valid phone number');
+    }
+  };
+
+  const isFormValid = day && month && year && phoneNumber && !phoneError && !ageError;
 
   return (
     <Container>
       <Header>
-        <Title>Date of Birth</Title>
-        <Description>Please select your date of birth</Description>
+        <Title>Personal Information</Title>
+        <Description>Please provide your details to continue verification</Description>
       </Header>
       
       <Content>
-        <DateSelector>
+        <Section>
+          <SectionTitle>Date of Birth</SectionTitle>
+          <DateSelector>
+            <FormGroup>
+              <Label htmlFor="day-select">Day</Label>
+              <SelectContainer>
+                <Select 
+                  id="day-select"
+                  value={day} 
+                  onChange={handleDayChange}
+                >
+                  <option value="">Select</option>
+                  {days.map(d => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </Select>
+              </SelectContainer>
+            </FormGroup>
+            
+            <FormGroup>
+              <Label htmlFor="month-select">Month</Label>
+              <SelectContainer>
+                <Select 
+                  id="month-select"
+                  value={month} 
+                  onChange={handleMonthChange}
+                >
+                  <option value="">Select</option>
+                  {months.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </Select>
+              </SelectContainer>
+            </FormGroup>
+            
+            <FormGroup>
+              <Label htmlFor="year-select">Year</Label>
+              <SelectContainer>
+                <Select 
+                  id="year-select"
+                  value={year} 
+                  onChange={handleYearChange}
+                >
+                  <option value="">Select</option>
+                  {years.map(y => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </Select>
+              </SelectContainer>
+            </FormGroup>
+          </DateSelector>
+          {ageError && (
+            <DateErrorContainer>
+              <ErrorMessage>{ageError}</ErrorMessage>
+            </DateErrorContainer>
+          )}
+        </Section>
+        
+        <Section>
+          <SectionTitle>Phone Number</SectionTitle>
           <FormGroup>
-            <Label htmlFor="day-select">Day</Label>
-            <SelectContainer>
-              <Select 
-                id="day-select"
-                value={day} 
-                onChange={(e) => setDay(e.target.value)}
-              >
-                <option value="">Select</option>
-                {days.map(d => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </Select>
-            </SelectContainer>
+            <Label htmlFor="phone-input">Phone Number</Label>
+            <Input
+              id="phone-input"
+              type="tel"
+              placeholder="+1 (123) 456-7890"
+              value={phoneNumber}
+              onChange={handlePhoneChange}
+            />
+            {phoneError && <ErrorMessage>{phoneError}</ErrorMessage>}
           </FormGroup>
-          
-          <FormGroup>
-            <Label htmlFor="month-select">Month</Label>
-            <SelectContainer>
-              <Select 
-                id="month-select"
-                value={month} 
-                onChange={(e) => setMonth(e.target.value)}
-              >
-                <option value="">Select</option>
-                {months.map(m => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </Select>
-            </SelectContainer>
-          </FormGroup>
-          
-          <FormGroup>
-            <Label htmlFor="year-select">Year</Label>
-            <SelectContainer>
-              <Select 
-                id="year-select"
-                value={year} 
-                onChange={(e) => setYear(e.target.value)}
-              >
-                <option value="">Select</option>
-                {years.map(y => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </Select>
-            </SelectContainer>
-          </FormGroup>
-        </DateSelector>
+        </Section>
 
         <Button 
           onClick={handleSubmit}
-          disabled={!day || !month || !year}
+          disabled={!isFormValid}
         >
           Continue
         </Button>

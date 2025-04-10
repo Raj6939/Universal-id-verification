@@ -1,75 +1,88 @@
 import React, { useState, useRef, useEffect } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
+import Webcam from 'react-webcam';
 
+// Animation keyframes
+const fadeIn = keyframes`
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
+const pulse = keyframes`
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.8; }
+`;
+
+const scanAnimation = keyframes`
+  0% { top: 0; box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(0, 0, 0, 0.4); }
+  100% { top: calc(100% - 2px); box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); }
+`;
+
+const shimmer = keyframes`
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+`;
+
+// Styled components
 const Container = styled.div`
+  max-width: 420px;
   width: 100%;
-  background-color: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-`;
-
-const Header = styled.div`
-  padding: 1.5rem;
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-`;
-
-const Title = styled.h2`
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-  color: black;
-  text-align: center;
-`;
-
-const Description = styled.p`
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  text-align: center;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  animation: ${fadeIn} 0.5s ease-out;
 `;
 
 const CameraContainer = styled.div`
   position: relative;
   width: 100%;
-  aspect-ratio: 9/16;
-  max-height: 480px;
-  margin: 0 auto;
-  border-radius: var(--radius-sm);
+  border-radius: 32px;
   overflow: hidden;
-  background-color: #f8f8f8;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+  background-color: #f0f0f0;
+  margin-bottom: 2rem;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform: ${({ isCapturing }) => isCapturing ? 'scale(1.02)' : 'scale(1)'};
+  
+  ${({ isCapturing }) => isCapturing && `
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  `}
+
+  &::before {
+    content: '';
+    display: block;
+    padding-top: 100%; // 1:1 Aspect ratio
+  }
 `;
 
-const Video = styled.video`
+const StyledWebcam = styled(Webcam)`
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  border-radius: 32px;
 `;
 
-const FallbackMessage = styled.div`
+const CapturedImageContainer = styled.div`
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 1rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  background-color: #f8f8f8;
+  display: ${props => props.visible ? 'block' : 'none'};
 `;
 
-const CameraOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
+const CapturedImage = styled.img`
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  object-fit: cover;
+  border-radius: 32px;
 `;
 
 const FaceFrame = styled.div`
@@ -77,311 +90,240 @@ const FaceFrame = styled.div`
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 240px;
-  height: 320px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 300px 300px 220px 220px / 360px 360px 240px 240px;
-  pointer-events: none;
-`;
+  width: 70%;
+  height: 70%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+  
+  ${({ isDetected }) => isDetected && `
+    border-color: rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.25), 0 0 30px rgba(255, 255, 255, 0.6) inset;
+  `}
 
-const FaceMesh = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 220px;
-  height: 300px;
-  pointer-events: none;
-
-  &:before {
+  &:after {
     content: '';
     position: absolute;
-    width: 100%;
-    height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg width='220' height='300' viewBox='0 0 220 300' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M110 40 L80 100 L110 120 L140 100 L110 40' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M60 150 L90 130 L130 130 L160 150' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M80 100 L60 150' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M140 100 L160 150' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M110 120 L110 200' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M60 150 L40 120 L40 200 L60 240 L90 260' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M160 150 L180 120 L180 200 L160 240 L130 260' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Cpath d='M90 260 L110 270 L130 260' stroke='%233b5aff' stroke-width='1' stroke-dasharray='4' /%3E%3Ccircle cx='110' cy='40' r='3' fill='%233b5aff' /%3E%3Ccircle cx='80' cy='100' r='3' fill='%233b5aff' /%3E%3Ccircle cx='110' cy='120' r='3' fill='%233b5aff' /%3E%3Ccircle cx='140' cy='100' r='3' fill='%233b5aff' /%3E%3Ccircle cx='60' cy='150' r='3' fill='%233b5aff' /%3E%3Ccircle cx='90' cy='130' r='3' fill='%233b5aff' /%3E%3Ccircle cx='130' cy='130' r='3' fill='%233b5aff' /%3E%3Ccircle cx='160' cy='150' r='3' fill='%233b5aff' /%3E%3Ccircle cx='40' cy='120' r='3' fill='%233b5aff' /%3E%3Ccircle cx='40' cy='200' r='3' fill='%233b5aff' /%3E%3Ccircle cx='60' cy='240' r='3' fill='%233b5aff' /%3E%3Ccircle cx='90' cy='260' r='3' fill='%233b5aff' /%3E%3Ccircle cx='110' cy='200' r='3' fill='%233b5aff' /%3E%3Ccircle cx='110' cy='270' r='3' fill='%233b5aff' /%3E%3Ccircle cx='130' cy='260' r='3' fill='%233b5aff' /%3E%3Ccircle cx='160' cy='240' r='3' fill='%233b5aff' /%3E%3Ccircle cx='180' cy='200' r='3' fill='%233b5aff' /%3E%3Ccircle cx='180' cy='120' r='3' fill='%233b5aff' /%3E%3C/svg%3E");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    opacity: 0.9;
-  }
-`;
-
-const ScanLine = styled.div`
-  position: absolute;
-  width: 100%;
-  height: 3px;
-  background-color: #3b5aff;
-  transform: translateY(-50%);
-  top: ${props => props.position}%;
-  box-shadow: 0 0 8px rgba(59, 90, 255, 0.5);
-  opacity: 0.8;
-`;
-
-const ScanArea = styled.div`
-  position: absolute;
-  width: 100%;
-  height: ${props => props.height}%;
-  bottom: 0;
-  background-color: rgba(59, 90, 255, 0.05);
-`;
-
-const AlignmentIndicator = styled.div`
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background-color: ${props => props.aligned ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.3)'};
-  color: white;
-  padding: 8px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  display: flex;
-  align-items: center;
-  
-  &::before {
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
     border-radius: 50%;
-    background-color: ${props => props.aligned ? '#4ADE80' : '#F87171'};
-    margin-right: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    opacity: ${({ isDetected }) => isDetected ? 1 : 0};
+    transition: opacity 0.5s ease;
   }
+`;
+
+const ScanningLine = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  z-index: 3;
+  animation: ${scanAnimation} 1.5s linear infinite;
+  opacity: ${({ isActive }) => (isActive ? 1 : 0)};
+  transition: opacity 0.3s ease;
 `;
 
 const Instructions = styled.div`
-  padding: 1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
   text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: #000;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+  line-height: 1.5;
+  max-width: 90%;
+  letter-spacing: -0.01em;
 `;
 
-const Button = styled.button`
-  background-color: black;
-  color: white;
-  border: none;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  width: calc(100% - 3rem);
-  margin: 0 1.5rem 1.5rem;
-  transition: all 0.2s ease;
+const StatusIndicator = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: ${({ isDetected }) => (isDetected ? '#000' : '#666')};
+  background-color: ${({ isDetected }) => (isDetected ? 'rgba(255, 255, 255, 0.9)' : 'rgba(240, 240, 240, 0.9)')};
+  padding: 0.6rem 1.2rem;
+  border-radius: 100px;
+  transition: all 0.3s ease;
+  box-shadow: ${({ isDetected }) => (isDetected ? '0 4px 12px rgba(0, 0, 0, 0.12)' : '0 2px 8px rgba(0, 0, 0, 0.06)')};
+`;
 
+const StatusDot = styled.div`
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 10px;
+  background-color: ${({ isDetected }) => (isDetected ? '#000' : '#666')};
+  animation: ${pulse} 2s infinite ease-in-out;
+`;
+
+const Button = styled.button`
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: ${({ isReady }) => (isReady ? 'white' : '#666')};
+  background-color: ${({ isReady }) => (isReady ? 'black' : '#f0f0f0')};
+  border: none;
+  border-radius: 100px;
+  cursor: ${({ isReady }) => (isReady ? 'pointer' : 'default')};
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  margin-top: 1.5rem;
+  letter-spacing: 0.01em;
+  box-shadow: ${({ isReady }) => 
+    isReady ? '0 8px 24px rgba(0, 0, 0, 0.25)' : 'none'};
+  
   &:hover {
-    opacity: 0.9;
+    transform: ${({ isReady }) => (isReady ? 'translateY(-3px)' : 'none')};
+    background-color: ${({ isReady }) => (isReady ? '#000' : '#f0f0f0')};
+    box-shadow: ${({ isReady }) => 
+      isReady ? '0 10px 30px rgba(0, 0, 0, 0.3)' : 'none'};
   }
-
+  
   &:active {
-    opacity: 0.8;
-  }
-
-  &:disabled {
-    background-color: #e0e0e0;
-    color: #999999;
-    cursor: not-allowed;
+    transform: ${({ isReady }) => (isReady ? 'translateY(0)' : 'none')};
+    box-shadow: ${({ isReady }) => 
+      isReady ? '0 5px 15px rgba(0, 0, 0, 0.2)' : 'none'};
   }
 `;
 
+const LoadingSpinner = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+`;
+
+const Spinner = styled.div`
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: ${LoadingSpinner} 0.8s linear infinite;
+  margin-left: 12px;
+`;
+
+const ButtonContent = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+// Main component
 const FaceMapping = ({ onComplete }) => {
-  const videoRef = useRef(null);
-  const [hasCamera, setHasCamera] = useState(false);
-  const [cameraError, setCameraError] = useState('');
-  const [isFaceAligned, setIsFaceAligned] = useState(false);
-  const [scanPosition, setScanPosition] = useState(0);
-  const [scanAreaHeight, setScanAreaHeight] = useState(0);
-  const [scanningComplete, setScanningComplete] = useState(false);
-  const [scanningStarted, setScanningStarted] = useState(false);
-  const [accessRequested, setAccessRequested] = useState(false);
-  const scanIntervalRef = useRef(null);
-  const faceCheckIntervalRef = useRef(null);
-
-  const requestCameraAccess = async () => {
-    setAccessRequested(true);
-    
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { 
-          facingMode: "user"
-        }
-      });
-      
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        
-        // Make sure to set hasCamera after video is loaded
-        videoRef.current.onloadedmetadata = () => {
-          videoRef.current.play().catch(e => {
-            console.error("Video play failed:", e);
-          });
-          setHasCamera(true);
-          
-          // Start the face alignment simulation after camera is loaded
-          faceCheckIntervalRef.current = setInterval(() => {
-            // Simulate face detection (70% chance of alignment)
-            const isAligned = Math.random() > 0.3;
-            setIsFaceAligned(isAligned);
-          }, 1000);
-        };
-      }
-    } catch (err) {
-      console.error('Error accessing camera:', err);
-      setCameraError('Could not access camera. Please check permissions and try again.');
-    }
-  };
-
+  const webcamRef = useRef(null);
+  const [faceDetected, setFaceDetected] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [capturedImage, setCapturedImage] = useState(null);
+  const [isComplete, setIsComplete] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  
+  // Auto-detect face
   useEffect(() => {
-    return () => {
-      // Clean up camera resources
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = videoRef.current.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-      }
+    if (!isCapturing) return;
+    
+    // Quickly simulate face detection - just assume face is detected after a brief delay
+    const detectionTimeout = setTimeout(() => {
+      setFaceDetected(true);
       
-      // Clear intervals
-      if (scanIntervalRef.current) {
-        clearInterval(scanIntervalRef.current);
-      }
-      
-      if (faceCheckIntervalRef.current) {
-        clearInterval(faceCheckIntervalRef.current);
-      }
-    };
-  }, []);
-
-  const startScanning = () => {
-    // For initial state before camera is accessed
-    if (!accessRequested) {
-      requestCameraAccess();
-      return;
-    }
+      // Auto-capture after face detection
+      setTimeout(() => {
+        captureImage();
+      }, 500);
+    }, 800);
     
-    // Only start scanning if face is aligned
-    if (!isFaceAligned) return;
-    
-    // Stop the face alignment check since we're starting the scan
-    if (faceCheckIntervalRef.current) {
-      clearInterval(faceCheckIntervalRef.current);
-    }
-    
-    setScanningStarted(true);
-    setScanPosition(0);
-    setScanAreaHeight(0);
-    
-    scanIntervalRef.current = setInterval(() => {
-      setScanPosition(prev => {
-        const newPosition = prev + 1;
-        setScanAreaHeight(newPosition);
-        
-        if (newPosition >= 100) {
-          clearInterval(scanIntervalRef.current);
-          setScanningComplete(true);
-          return 100;
+    return () => clearTimeout(detectionTimeout);
+  }, [isCapturing]);
+  
+  // Handle completion
+  useEffect(() => {
+    if (isComplete && capturedImage) {
+      // Notify parent component after a brief delay
+      const completeTimeout = setTimeout(() => {
+        if (onComplete) {
+          onComplete(capturedImage);
         }
-        return newPosition;
-      });
-    }, 50);
-  };
-
-  const handleVerify = () => {
-    // In a real app, this would capture the actual image from the video feed
-    // For demo purposes, we're creating a canvas to take a snapshot
-    const canvas = document.createElement('canvas');
-    const video = videoRef.current;
-    
-    if (video) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }, 800);
       
-      const imageSrc = canvas.toDataURL('image/png');
-      onComplete(imageSrc);
-    } else {
-      // Fallback if video is not available
-      const mockImageUrl = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22288%22 height=%22288%22 viewBox=%220 0 288 288%22%3E%3Crect width=%22288%22 height=%22288%22 fill=%22%23f8f8f8%22/%3E%3Cpath d=%22M144,60 a60,80 0 0,1 0,160 a60,80 0 0,1 0,-160%22 fill=%22%23e0e0e0%22/%3E%3C/svg%3E';
-      onComplete(mockImageUrl);
+      return () => clearTimeout(completeTimeout);
+    }
+  }, [isComplete, capturedImage, onComplete]);
+  
+  const handleStartCapture = () => {
+    if (isCapturing || capturedImage || isComplete) return;
+    
+    setIsCapturing(true);
+    setIsProcessing(true);
+    
+    // Simulate initial camera setup delay
+    setTimeout(() => {
+      setIsProcessing(false);
+    }, 600);
+  };
+  
+  const captureImage = () => {
+    if (webcamRef.current) {
+      const imageSrc = webcamRef.current.getScreenshot();
+      setCapturedImage(imageSrc);
+      setIsCapturing(false);
+      setIsComplete(true);
     }
   };
-
+  
+  const getInstructionText = () => {
+    if (isComplete) return "Selfie captured successfully!";
+    if (isProcessing) return "Initializing camera...";
+    if (isCapturing) {
+      if (faceDetected) return "Face detected - Taking photo";
+      return "Position your face within the circle";
+    }
+    return "Click to take a selfie";
+  };
+  
   return (
     <Container>
-      <Header>
-        <Title>Verify your identity</Title>
-        <Description>Position your face in the frame for verification</Description>
-      </Header>
+      <Instructions>{getInstructionText()}</Instructions>
       
-      <CameraContainer>
-        <Video ref={videoRef} autoPlay playsInline muted />
+      <StatusIndicator isDetected={faceDetected}>
+        <StatusDot isDetected={faceDetected} />
+        {faceDetected ? "Face detected" : "Ready for selfie"}
+      </StatusIndicator>
+      
+      <CameraContainer isCapturing={isCapturing}>
+        <StyledWebcam 
+          ref={webcamRef} 
+          mirrored={true}
+          screenshotFormat="image/jpeg"
+          videoConstraints={{
+            facingMode: "user",
+            width: { ideal: 1280 },
+            height: { ideal: 1280 }
+          }}
+        />
         
-        {(!accessRequested || !hasCamera) && (
-          <FallbackMessage>
-            {cameraError || (accessRequested ? 'Waiting for camera...' : 'Press the button below to start camera')}
-          </FallbackMessage>
-        )}
+        <CapturedImageContainer visible={capturedImage !== null}>
+          {capturedImage && <CapturedImage src={capturedImage} alt="Captured" />}
+        </CapturedImageContainer>
         
-        {hasCamera && (
-          <CameraOverlay>
-            <FaceFrame />
-            <FaceMesh />
-            
-            {!scanningStarted && (
-              <AlignmentIndicator aligned={isFaceAligned}>
-                {isFaceAligned ? 'Face Aligned' : 'Align Face'}
-              </AlignmentIndicator>
-            )}
-            
-            {scanningStarted && (
-              <>
-                <ScanLine position={scanPosition} />
-                <ScanArea height={scanAreaHeight} />
-              </>
-            )}
-          </CameraOverlay>
-        )}
+        <FaceFrame isDetected={faceDetected} />
+        <ScanningLine isActive={isCapturing} />
       </CameraContainer>
       
-      <Instructions>
-        {!accessRequested ? (
-          "Press 'Allow Camera' to continue with face verification"
-        ) : !hasCamera ? (
-          "Please allow camera access in your browser"
-        ) : !scanningStarted ? (
-          isFaceAligned ? 
-            "Face detected! Press 'Scan Face' to continue" : 
-            "Position your face within the outline"
-        ) : !scanningComplete ? (
-          "Please hold still while we scan your face"
-        ) : (
-          "Scan complete. Press 'Verify Identity' to continue"
-        )}
-      </Instructions>
-      
       <Button 
-        onClick={
-          !accessRequested ? requestCameraAccess :
-          scanningStarted ? 
-            (scanningComplete ? handleVerify : null) : 
-            startScanning
-        }
-        disabled={
-          (accessRequested && !hasCamera) || 
-          (!scanningStarted && hasCamera && !isFaceAligned) || 
-          (scanningStarted && !scanningComplete)
-        }
+        onClick={handleStartCapture} 
+        disabled={isCapturing || capturedImage !== null}
+        isReady={!isCapturing && capturedImage === null}
       >
-        {!accessRequested ? 
-          "Allow Camera" : 
-          !hasCamera ? 
-            "Waiting for Camera..." :
-            (scanningStarted ? 
-              (scanningComplete ? "Verify Identity" : "Scanning...") : 
-              "Scan Face"
-            )
-        }
+        <ButtonContent>
+          {isCapturing ? "Taking selfie..." : isComplete ? "Selfie Captured" : "Take Selfie"}
+          {isProcessing && <Spinner />}
+        </ButtonContent>
       </Button>
     </Container>
   );
