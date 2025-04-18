@@ -205,7 +205,7 @@ const ConfirmButton = styled.button`
   }
 `;
 
-const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, onComplete, onEdit }) => {
+const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, address, kycData, onComplete, onEdit }) => {
   const formatDate = (date) => {
     if (!date) return 'Not provided';
     return date.toLocaleDateString('en-US', {
@@ -262,6 +262,9 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, onComplete, onE
             </DataHeader>
             <DataContent>
               <DataText>Facial recognition completed</DataText>
+              {kycData && kycData.identity && (
+                <DataText>SSN: {kycData.identity}</DataText>
+              )}
             </DataContent>
           </DataSection>
           
@@ -275,10 +278,16 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, onComplete, onE
             </DataHeader>
             <DataContent>
               <DataText>Date of Birth: {formatDate(dateOfBirth)}</DataText>
+              {kycData && kycData.tenure && (
+                <DataText>Lifetime Tenure: {kycData.tenure}</DataText>
+              )}
+              {kycData && kycData.changes && (
+                <DataText>Change Activity: {kycData.changes}</DataText>
+              )}
             </DataContent>
           </DataSection>
           
-          <DataSection onClick={() => handleEditClick(1)}>
+          <DataSection>
             <DataHeader>
               <DataTitle>
                 <DataIcon>📱</DataIcon>
@@ -291,8 +300,66 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, onComplete, onE
             </DataHeader>
             <DataContent>
               <DataText>Phone Number: {formatPhone(phoneNumber)} (Verified)</DataText>
+              {kycData && kycData.altPhones && (
+                <DataText>Alternative Numbers: {kycData.altPhones}</DataText>
+              )}
+              {kycData && kycData.email && (
+                <DataText>Email: {kycData.email}</DataText>
+              )}
             </DataContent>
           </DataSection>
+          
+          {/* Address Section */}
+          {address && (
+            <DataSection>
+              <DataHeader>
+                <DataTitle>
+                  <DataIcon>🏠</DataIcon>
+                  Residential Address
+                </DataTitle>
+                <EditButton onClick={(e) => {
+                  e.stopPropagation();
+                  handleEditClick(1);
+                }}>Edit</EditButton>
+              </DataHeader>
+              <DataContent>
+                <DataText>{address.streetAddress}</DataText>
+                <DataText>{address.city}, {address.stateProvince} {address.postalCode}</DataText>
+              </DataContent>
+            </DataSection>
+          )}
+          
+          {kycData && kycData.address && !address && (
+            <DataSection>
+              <DataHeader>
+                <DataTitle>
+                  <DataIcon>🏠</DataIcon>
+                  Address
+                </DataTitle>
+                <EditButton onClick={(e) => {
+                  e.stopPropagation();
+                  handleEditClick(1);
+                }}>Edit</EditButton>
+              </DataHeader>
+              <DataContent>
+                <DataText>{kycData.address}</DataText>
+              </DataContent>
+            </DataSection>
+          )}
+          
+          {kycData && kycData.fraud && (
+            <DataSection>
+              <DataHeader>
+                <DataTitle>
+                  <DataIcon>🛡️</DataIcon>
+                  Security Verification
+                </DataTitle>
+              </DataHeader>
+              <DataContent>
+                <DataText>Fraud Check: {kycData.fraud}</DataText>
+              </DataContent>
+            </DataSection>
+          )}
         </DataContainer>
         
         <ButtonsContainer>

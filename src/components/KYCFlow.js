@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
+import InitialScreen from './InitialScreen';
 import FaceMapping from './FaceMapping';
 import DateOfBirth from './DateOfBirth';
+import PhoneProcessing from './PhoneProcessing';
 import PhoneVerification from './PhoneVerification';
 import DataConfirmation from './DataConfirmation';
 import PinSetup from './PinSetup';
 import ProgressIndicator from './ProgressIndicator';
+import KYCDataVerification from './KYCDataVerification';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -137,29 +140,53 @@ const QRLabel = styled.div`
 `;
 
 const KYCFlow = () => {
+  const [flow, setFlow] = useState('initial'); // 'initial', 'register'
   const [currentStep, setCurrentStep] = useState(0);
   const [faceImage, setFaceImage] = useState(null);
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState(null);
+  const [address, setAddress] = useState(null);
+  const [processingPhone, setProcessingPhone] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
+  const [verifyingKYCData, setVerifyingKYCData] = useState(false);
+  const [kycData, setKycData] = useState(null);
   const [pin, setPin] = useState(null);
   const [verificationId, setVerificationId] = useState(null);
 
-  const steps = ['Selfie', 'Personal Info', 'Verify Phone', 'Confirm Data', 'Setup PIN', 'Complete'];
+  const steps = ['Selfie', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Confirm Data', 'Setup PIN', 'Complete'];
+
+  const handleFlowSelection = (selectedFlow) => {
+    setFlow(selectedFlow);
+    if (selectedFlow === 'register') {
+      setCurrentStep(0);
+    }
+  };
 
   const handleFaceCapture = (imageSrc) => {
     setFaceImage(imageSrc);
     setCurrentStep(1);
   };
 
-  const handlePersonalInfoComplete = (dob, phone) => {
+  const handlePersonalInfoComplete = (dob, phone, addressData) => {
     setDateOfBirth(dob);
     setPhoneNumber(phone);
+    setAddress(addressData);
+    setProcessingPhone(true);
+  };
+
+  const handlePhoneProcessingComplete = () => {
+    setProcessingPhone(false);
     setCurrentStep(2);
   };
 
   const handlePhoneVerified = () => {
     setPhoneVerified(true);
+    setVerifyingKYCData(true);
+  };
+
+  const handleKYCDataVerified = (userData) => {
+    setKycData(userData);
+    setVerifyingKYCData(false);
     setCurrentStep(3);
   };
 
@@ -181,72 +208,64 @@ const KYCFlow = () => {
   };
 
   const renderCurrentStep = () => {
-    switch (currentStep) {
-      case 0:
-        return <FaceMapping onComplete={handleFaceCapture} />;
-      case 1:
-        return <DateOfBirth onComplete={handlePersonalInfoComplete} />;
-      case 2:
-        return <PhoneVerification phoneNumber={phoneNumber} onComplete={handlePhoneVerified} />;
-      case 3:
-        return <DataConfirmation 
-          faceImage={faceImage}
-          dateOfBirth={dateOfBirth}
-          phoneNumber={phoneNumber}
-          onComplete={handleDataConfirmed}
-          onEdit={(step) => setCurrentStep(step)}
-        />;
-      case 4:
-        return <PinSetup onComplete={handlePinSetup} />;
-      case 5:
-        return (
-          <CompletionCard>
-            <CompletionIcon>✓</CompletionIcon>
-            <CompletionTitle>Verification Complete</CompletionTitle>
-            <CompletionText>
-              Your identity has been verified successfully and your account is now secure.
-            </CompletionText>
-            
-            <QRCodeContainer>
-              <QRCodeSVG 
-                value={verificationId || 'https://hypermine.com/verify'}
-                size={160}
-                bgColor={"#ffffff"}
-                fgColor={"#26c6da"}
-                level={"L"}
-                includeMargin={false}
-              />
-              <QRLabel>Your Verification QR Code</QRLabel>
-            </QRCodeContainer>
-            
-            {faceImage && (
-              <CapturedImage 
-                src={faceImage} 
-                alt="Verified face" 
-              />
-            )}
-            {dateOfBirth && (
-              <InfoText>
-                Date of Birth: {dateOfBirth.toLocaleDateString()}
-              </InfoText>
-            )}
-            {phoneNumber && phoneVerified && (
-              <InfoText>
-                Phone: {phoneNumber} (Verified)
-              </InfoText>
-            )}
-            {pin && (
-              <InfoText>
-                PIN: Set up successfully
-              </InfoText>
-            )}
-            {verificationId && (
-              <InfoText>
-                Verification ID: {verificationId}
-              </InfoText>
-            )}
-          </CompletionCard>
-        );
+    switch (flow) {
+      case 'initial':
+        return <InitialScreen onSelectOption={handleFlowSelection} />;
+      case 'register':
+        switch (currentStep) {
+          case 0:
+            return <FaceMapping onComplete={handleFaceCapture} />;
+          case 1:
+            if (processingPhone) {
+              return <PhoneProcessing phoneNumber={phoneNumber} onComplete={handlePhoneProcessingComplete} />;
+            }
+            return <DateOfBirth onComplete={handlePersonalInfoComplete} />;
+          case 2:
+            if (verifyingKYCData) {
+              return <KYCDataVerification phoneNumber={phoneNumber} onComplete={handleKYCDataVerified} />;
+            }
+            return <PhoneVerification phoneNumber={phoneNumber} onComplete={handlePhoneVerified} />;
+          case 3:
+            return <DataConfirmation 
+              faceImage={faceImage}
+              dateOfBirth={dateOfBirth}
+              phoneNumber={phoneNumber}
+              address={address}
+              kycData={kycData}
+              onComplete={handleDataConfirmed}
+              onEdit={(step) => setCurrentStep(step)}
+            />;
+          case 4:
+            return <PinSetup onComplete={handlePinSetup} />;
+          case 5:
+            return (
+              <CompletionCard>
+                <CompletionIcon>✓</CompletionIcon>
+                <CompletionTitle>Verification Complete</CompletionTitle>
+                <CompletionText>
+                  Your identity has been verified successfully and your account is now secure.
+                </CompletionText>
+                
+                <QRCodeContainer>
+                  <QRCodeSVG 
+                    value={verificationId || 'https://hypermine.com/verify'}
+                    size={160}
+                    bgColor={"#ffffff"}
+                    fgColor={"#26c6da"}
+                    level={"L"}
+                    includeMargin={false}
+                  />
+                  <QRLabel>Your Verification QR Code</QRLabel>
+                </QRCodeContainer>
+                
+                <InfoText>
+                  Verification ID: {verificationId}
+                </InfoText>
+              </CompletionCard>
+            );
+          default:
+            return null;
+        }
       default:
         return null;
     }
@@ -254,18 +273,22 @@ const KYCFlow = () => {
 
   return (
     <Container>
-      <Header>
-        <Title>Identity Verification</Title>
-        <Subtitle>Complete these steps to verify your identity and secure your account</Subtitle>
-      </Header>
-      
-      <ProgressWrapper>
-        <ProgressIndicator 
-          currentStep={currentStep + 1} 
-          totalSteps={6}
-          labels={steps}
-        />
-      </ProgressWrapper>
+      {flow === 'register' && (
+        <>
+          <Header>
+            <Title>Identity Verification</Title>
+            <Subtitle>Complete these steps to verify your identity and secure your account</Subtitle>
+          </Header>
+          
+          <ProgressWrapper>
+            <ProgressIndicator 
+              currentStep={currentStep + 1} 
+              totalSteps={7}
+              labels={steps}
+            />
+          </ProgressWrapper>
+        </>
+      )}
       
       <StepContainer>
         {renderCurrentStep()}
