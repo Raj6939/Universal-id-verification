@@ -180,11 +180,6 @@ const DateOfBirth = ({ onComplete }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [ageError, setAgeError] = useState('');
-  const [streetAddress, setStreetAddress] = useState('');
-  const [city, setCity] = useState('');
-  const [stateProvince, setStateProvince] = useState('');
-  const [postalCode, setPostalCode] = useState('');
-  const [addressError, setAddressError] = useState('');
 
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const months = [
@@ -256,24 +251,6 @@ const DateOfBirth = ({ onComplete }) => {
     }
   };
 
-  const validateAddress = () => {
-    // Basic validation to ensure all fields are filled
-    if (!streetAddress || !city || !stateProvince || !postalCode) {
-      setAddressError('All address fields are required');
-      return false;
-    }
-    
-    // Basic postal code validation (adjust for your country's format)
-    const postalRegex = /^[A-Za-z0-9\s-]{3,10}$/;
-    if (!postalRegex.test(postalCode)) {
-      setAddressError('Please enter a valid postal code');
-      return false;
-    }
-    
-    setAddressError('');
-    return true;
-  };
-
   const handleSubmit = () => {
     if (day && month && year && phoneNumber && !phoneError) {
       const dateOfBirth = new Date(year, months.indexOf(month), day);
@@ -283,23 +260,13 @@ const DateOfBirth = ({ onComplete }) => {
         return;
       }
       
-      if (!validateAddress()) {
-        return;
-      }
-      
-      onComplete && onComplete(dateOfBirth, phoneNumber, {
-        streetAddress,
-        city,
-        stateProvince,
-        postalCode
-      });
+      onComplete && onComplete(dateOfBirth, phoneNumber, {});
     } else if (phoneNumber && !validatePhone(phoneNumber)) {
       setPhoneError('Please enter a valid phone number');
     }
   };
 
-  const isFormValid = day && month && year && phoneNumber && !phoneError && !ageError && 
-                     streetAddress && city && stateProvince && postalCode && !addressError;
+  const isFormValid = day && month && year && phoneNumber && !phoneError && !ageError;
 
   return (
     <Container>
@@ -380,57 +347,6 @@ const DateOfBirth = ({ onComplete }) => {
             />
             {phoneError && <ErrorMessage>{phoneError}</ErrorMessage>}
           </FormGroup>
-        </Section>
-
-        <Section>
-          <SectionTitle>Residential Address</SectionTitle>
-          <FormGroup>
-            <Label htmlFor="street-input">Street Address</Label>
-            <Input
-              id="street-input"
-              type="text"
-              placeholder="123 Main St, Apt 4B"
-              value={streetAddress}
-              onChange={(e) => setStreetAddress(e.target.value)}
-            />
-          </FormGroup>
-          
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
-            <FormGroup>
-              <Label htmlFor="city-input">City</Label>
-              <Input
-                id="city-input"
-                type="text"
-                placeholder="New York"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
-            </FormGroup>
-            
-            <FormGroup>
-              <Label htmlFor="state-input">State/Province</Label>
-              <Input
-                id="state-input"
-                type="text"
-                placeholder="NY"
-                value={stateProvince}
-                onChange={(e) => setStateProvince(e.target.value)}
-              />
-            </FormGroup>
-          </div>
-          
-          <FormGroup style={{ marginTop: '1rem' }}>
-            <Label htmlFor="postal-input">Postal Code</Label>
-            <Input
-              id="postal-input"
-              type="text"
-              placeholder="10001"
-              value={postalCode}
-              onChange={(e) => setPostalCode(e.target.value)}
-            />
-          </FormGroup>
-          
-          {addressError && <ErrorMessage>{addressError}</ErrorMessage>}
         </Section>
 
         <Button 

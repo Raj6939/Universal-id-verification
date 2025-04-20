@@ -10,6 +10,7 @@ import DataConfirmation from './DataConfirmation';
 import PinSetup from './PinSetup';
 import ProgressIndicator from './ProgressIndicator';
 import KYCDataVerification from './KYCDataVerification';
+import DigitalIdCreation from './DigitalIdCreation';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -149,11 +150,12 @@ const KYCFlow = () => {
   const [processingPhone, setProcessingPhone] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [verifyingKYCData, setVerifyingKYCData] = useState(false);
+  const [creatingDigitalId, setCreatingDigitalId] = useState(false);
   const [kycData, setKycData] = useState(null);
   const [pin, setPin] = useState(null);
   const [verificationId, setVerificationId] = useState(null);
 
-  const steps = ['Selfie', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Confirm Data', 'Setup PIN', 'Complete'];
+  const steps = ['Liveness Check', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Digital ID', 'Confirm Data', 'Setup PIN', 'Complete'];
 
   const handleFlowSelection = (selectedFlow) => {
     setFlow(selectedFlow);
@@ -187,18 +189,23 @@ const KYCFlow = () => {
   const handleKYCDataVerified = (userData) => {
     setKycData(userData);
     setVerifyingKYCData(false);
-    setCurrentStep(3);
+    setCreatingDigitalId(true);
+  };
+
+  const handleDigitalIdCreated = () => {
+    setCreatingDigitalId(false);
+    setCurrentStep(4);
   };
 
   const handleDataConfirmed = () => {
-    setCurrentStep(4);
+    setCurrentStep(5);
   };
   
   const handlePinSetup = (setupPin) => {
     setPin(setupPin);
     const id = generateVerificationId();
     setVerificationId(id);
-    setCurrentStep(5);
+    setCurrentStep(6);
   };
 
   const generateVerificationId = () => {
@@ -226,6 +233,9 @@ const KYCFlow = () => {
             }
             return <PhoneVerification phoneNumber={phoneNumber} onComplete={handlePhoneVerified} />;
           case 3:
+            if (creatingDigitalId) {
+              return <DigitalIdCreation onComplete={handleDigitalIdCreated} />;
+            }
             return <DataConfirmation 
               faceImage={faceImage}
               dateOfBirth={dateOfBirth}
@@ -236,8 +246,18 @@ const KYCFlow = () => {
               onEdit={(step) => setCurrentStep(step)}
             />;
           case 4:
-            return <PinSetup onComplete={handlePinSetup} />;
+            return <DataConfirmation 
+              faceImage={faceImage}
+              dateOfBirth={dateOfBirth}
+              phoneNumber={phoneNumber}
+              address={address}
+              kycData={kycData}
+              onComplete={handleDataConfirmed}
+              onEdit={(step) => setCurrentStep(step)}
+            />;
           case 5:
+            return <PinSetup onComplete={handlePinSetup} />;
+          case 6:
             return (
               <CompletionCard>
                 <CompletionIcon>✓</CompletionIcon>
@@ -276,14 +296,14 @@ const KYCFlow = () => {
       {flow === 'register' && (
         <>
           <Header>
-            <Title>Identity Verification</Title>
+            <Title>{steps[currentStep]}</Title>
             <Subtitle>Complete these steps to verify your identity and secure your account</Subtitle>
           </Header>
           
           <ProgressWrapper>
             <ProgressIndicator 
               currentStep={currentStep + 1} 
-              totalSteps={7}
+              totalSteps={8}
               labels={steps}
             />
           </ProgressWrapper>
