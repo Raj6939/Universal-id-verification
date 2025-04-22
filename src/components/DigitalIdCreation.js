@@ -137,7 +137,7 @@ const DigitalIdCreation = ({ onComplete }) => {
             generating: { active: true, completed: false }
           }));
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Generating digital ID
@@ -161,7 +161,7 @@ const DigitalIdCreation = ({ onComplete }) => {
             finalizing: { active: true, completed: false }
           }));
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Finalizing

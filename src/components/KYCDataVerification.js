@@ -300,7 +300,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(1);
           setProgress(16);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Change Activity
@@ -314,7 +314,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(2);
           setProgress(33);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Alternative Phone Numbers
@@ -328,7 +328,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(3);
           setProgress(50);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // SSN/DoB Verification
@@ -342,7 +342,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(4);
           setProgress(66);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Address Validation
@@ -356,7 +356,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(5);
           setProgress(83);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Fraud Check
@@ -382,7 +382,7 @@ const KYCDataVerification = ({ phoneNumber, onComplete }) => {
           
           setIsVerifying(false);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Complete

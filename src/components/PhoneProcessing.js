@@ -339,7 +339,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(1);
           setProgress(14);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Carrier lookup
@@ -353,7 +353,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(2);
           setProgress(28);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Line type check
@@ -367,7 +367,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(3);
           setProgress(42);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Active status
@@ -381,7 +381,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(4);
           setProgress(56);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Porting history
@@ -395,7 +395,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(5);
           setProgress(70);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Risk assessment
@@ -409,7 +409,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           setCurrentStepIndex(6);
           setProgress(84);
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Geolocation
@@ -438,7 +438,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           }, 1500);
           
           resolve();
-        }, 2000);
+        }, 1000);
       });
       
       // Complete
@@ -457,7 +457,7 @@ const PhoneProcessing = ({ phoneNumber, onComplete }) => {
           }, 1500);
           
           resolve();
-        }, 2000);
+        }, 1000);
       });
     };
     

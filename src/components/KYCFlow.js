@@ -11,6 +11,7 @@ import PinSetup from './PinSetup';
 import ProgressIndicator from './ProgressIndicator';
 import KYCDataVerification from './KYCDataVerification';
 import DigitalIdCreation from './DigitalIdCreation';
+import logo from '../assets/logo.svg';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -140,6 +141,20 @@ const QRLabel = styled.div`
   text-align: center;
 `;
 
+const LogoContainer = styled.div`
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 100px;
+  height: auto;
+  z-index: 100;
+`;
+
+const LogoImage = styled.img`
+  width: 100%;
+  height: auto;
+`;
+
 const KYCFlow = () => {
   const [flow, setFlow] = useState('initial'); // 'initial', 'register'
   const [currentStep, setCurrentStep] = useState(0);
@@ -184,6 +199,7 @@ const KYCFlow = () => {
   const handlePhoneVerified = () => {
     setPhoneVerified(true);
     setVerifyingKYCData(true);
+    setCurrentStep(3);
   };
 
   const handleKYCDataVerified = (userData) => {
@@ -205,7 +221,7 @@ const KYCFlow = () => {
     setPin(setupPin);
     const id = generateVerificationId();
     setVerificationId(id);
-    setCurrentStep(6);
+    setCurrentStep(7);
   };
 
   const generateVerificationId = () => {
@@ -228,11 +244,11 @@ const KYCFlow = () => {
             }
             return <DateOfBirth onComplete={handlePersonalInfoComplete} />;
           case 2:
+            return <PhoneVerification phoneNumber={phoneNumber} onComplete={handlePhoneVerified} />;
+          case 3:
             if (verifyingKYCData) {
               return <KYCDataVerification phoneNumber={phoneNumber} onComplete={handleKYCDataVerified} />;
             }
-            return <PhoneVerification phoneNumber={phoneNumber} onComplete={handlePhoneVerified} />;
-          case 3:
             if (creatingDigitalId) {
               return <DigitalIdCreation onComplete={handleDigitalIdCreated} />;
             }
@@ -257,13 +273,13 @@ const KYCFlow = () => {
             />;
           case 5:
             return <PinSetup onComplete={handlePinSetup} />;
-          case 6:
+          case 7:
             return (
               <CompletionCard>
                 <CompletionIcon>✓</CompletionIcon>
                 <CompletionTitle>Verification Complete</CompletionTitle>
                 <CompletionText>
-                  Your identity has been verified successfully and your account is now secure.
+                  Your Digital ID is ready to be shared securely.
                 </CompletionText>
                 
                 <QRCodeContainer>
@@ -291,18 +307,20 @@ const KYCFlow = () => {
     }
   };
 
+  const displayStep = Math.min(currentStep, steps.length - 1);
+
   return (
     <Container>
       {flow === 'register' && (
         <>
           <Header>
-            <Title>{steps[currentStep]}</Title>
+            <Title>{steps[displayStep]}</Title>
             <Subtitle>Complete these steps to verify your identity and secure your account</Subtitle>
           </Header>
           
           <ProgressWrapper>
             <ProgressIndicator 
-              currentStep={currentStep + 1} 
+              currentStep={displayStep + 1} 
               totalSteps={8}
               labels={steps}
             />
@@ -313,6 +331,10 @@ const KYCFlow = () => {
       <StepContainer>
         {renderCurrentStep()}
       </StepContainer>
+      
+      <LogoContainer>
+        <LogoImage src={logo} alt="KYXStart Logo" />
+      </LogoContainer>
     </Container>
   );
 };
