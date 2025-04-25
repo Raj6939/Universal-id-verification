@@ -115,7 +115,7 @@ const InitialScreen = ({ onSelectOption }) => {
   return (
     <Container>
       <Header>
-        <Title>Welcome to Hypermine</Title>
+        <Title>Welcome to KYXStart</Title>
         <Subtitle>Begin your identity verification process</Subtitle>
       </Header>
 

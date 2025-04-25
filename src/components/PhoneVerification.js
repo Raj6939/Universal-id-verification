@@ -203,6 +203,7 @@ const SuccessMessage = styled.div`
   text-align: center;
   animation: ${fadeIn} 0.3s ease-out;
   flex: 1;
+  padding: 4px 0;
 `;
 
 const PhoneVerification = ({ phoneNumber, onComplete }) => {
@@ -346,15 +347,13 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
         
         {error && (
           <StatusWrapper>
-            <StatusIndicator success={false} />
             <ErrorMessage>{error}</ErrorMessage>
           </StatusWrapper>
         )}
         
         {success && (
           <StatusWrapper>
-            <StatusIndicator success={true} />
-            <SuccessMessage>Phone verified successfully!</SuccessMessage>
+            <SuccessMessage>Phone verified successfully</SuccessMessage>
           </StatusWrapper>
         )}
         

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
 import InitialScreen from './InitialScreen';
@@ -11,7 +11,9 @@ import PinSetup from './PinSetup';
 import ProgressIndicator from './ProgressIndicator';
 import KYCDataVerification from './KYCDataVerification';
 import DigitalIdCreation from './DigitalIdCreation';
-import logo from '../assets/logo.svg';
+import logo from '../assets/logo.jpg';
+import { issueCredential, verifyCredential } from '../services/credentialService';
+import config from '../config';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -145,9 +147,19 @@ const LogoContainer = styled.div`
   position: fixed;
   bottom: 20px;
   right: 20px;
-  width: 100px;
+  width: 120px;
   height: auto;
   z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+`;
+
+const PoweredByText = styled.span`
+  font-size: 1rem;
+  color: #666;
+  margin-right: 8px;
+  white-space: nowrap;
 `;
 
 const LogoImage = styled.img`
@@ -169,8 +181,44 @@ const KYCFlow = () => {
   const [kycData, setKycData] = useState(null);
   const [pin, setPin] = useState(null);
   const [verificationId, setVerificationId] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [notification, setNotification] = useState({
+    show: false,
+    message: '',
+    type: 'success'
+  });
+  const [ws, setWs] = useState(null);
 
   const steps = ['Liveness Check', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Digital ID', 'Confirm Data', 'Setup PIN', 'Complete'];
+
+  useEffect(() => {
+    // Initialize WebSocket connection
+    const websocket = new WebSocket(config.websocketUrl);
+    
+    websocket.onopen = () => {
+      console.log("WebSocket connection established.");
+    };
+
+    websocket.onmessage = (event) => {
+      console.log("Message received:", event.data);
+    };
+
+    websocket.onclose = () => {
+      console.log("WebSocket connection closed.");
+    };
+
+    websocket.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+
+    setWs(websocket);
+
+    return () => {
+      if (websocket) {
+        websocket.close();
+      }
+    };
+  }, []);
 
   const handleFlowSelection = (selectedFlow) => {
     setFlow(selectedFlow);
@@ -187,7 +235,12 @@ const KYCFlow = () => {
   const handlePersonalInfoComplete = (dob, phone, addressData) => {
     setDateOfBirth(dob);
     setPhoneNumber(phone);
-    setAddress(addressData);
+    setAddress({
+        streetAddress: "123 Tech Park Avenue",
+        city: "San Francisco",
+        stateProvince: "CA",
+        postalCode: "94105"
+    });
     setProcessingPhone(true);
   };
 
@@ -228,6 +281,83 @@ const KYCFlow = () => {
     const timestamp = Date.now();
     const random = Math.floor(Math.random() * 10000);
     return `HM-${timestamp}-${random}`;
+  };
+
+  const handleSubmit = async (userData) => {
+    setLoading(true);
+    try {
+      const vcID = await issueCredential(userData);
+      
+      // Store user data in localStorage
+      const userPinData = {
+        pin: userData.pin,
+        lastName: userData.lastName,
+        phoneNumber: userData.phoneNumber,
+        did: config.subDid,
+        faceData: userData.faceData,
+        vcID: vcID
+      };
+
+      const storedUsers = JSON.parse(localStorage.getItem("userPins")) || [];
+      storedUsers.push(userPinData);
+      localStorage.setItem("userPins", JSON.stringify(storedUsers));
+
+      setNotification({
+        show: true,
+        message: "User Registration Completed",
+        type: 'success'
+      });
+
+      console.log("Hi i am userPinData");
+      console.log(userPinData);
+      // Reset form and move to next step
+      // ... your existing logic ...
+
+    } catch (error) {
+      setNotification({
+        show: true,
+        message: "Registration failed: " + error.message,
+        type: 'error'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyPin = async (pin) => {
+    setLoading(true);
+    try {
+      const storedUsers = JSON.parse(localStorage.getItem('userPins')) || [];
+      const matchedUser = storedUsers.find(user => user.pin === pin);
+
+      if (!matchedUser) {
+        setNotification({
+          show: true,
+          message: "Invalid verification code",
+          type: "error"
+        });
+        return;
+      }
+
+      const verifiedData = await verifyCredential(matchedUser.vcID);
+      console.log("Hi i am verifiedData");
+      console.log(verifiedData);
+    
+      setNotification({
+        show: true,
+        message: "Verification successful",
+        type: "success"
+      });
+
+    } catch (error) {
+      setNotification({
+        show: true,
+        message: error.message,
+        type: 'error'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const renderCurrentStep = () => {
@@ -320,7 +450,7 @@ const KYCFlow = () => {
           
           <ProgressWrapper>
             <ProgressIndicator 
-              currentStep={displayStep + 1} 
+              currentStep={currentStep === 7 ? 8 : displayStep + 1} 
               totalSteps={8}
               labels={steps}
             />
@@ -333,6 +463,7 @@ const KYCFlow = () => {
       </StepContainer>
       
       <LogoContainer>
+        <PoweredByText>Powered by</PoweredByText>
         <LogoImage src={logo} alt="KYXStart Logo" />
       </LogoContainer>
     </Container>
