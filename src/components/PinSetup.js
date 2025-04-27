@@ -83,6 +83,9 @@ const HiddenInput = styled.input`
   opacity: 0;
   width: 1px;
   height: 1px;
+  pointer-events: none;
+  user-select: none;
+  readonly: true;
 `;
 
 const Keyboard = styled.div`
@@ -413,7 +416,8 @@ const PinSetup = ({ onComplete }) => {
           ref={inputRef}
           type="number"
           pattern="[0-9]*"
-          inputMode="numeric"
+          inputMode="none"
+          readOnly={true}
           value=""
           onChange={handleInputChange}
           onBlur={() => inputRef.current?.focus()}

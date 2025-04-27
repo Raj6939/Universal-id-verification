@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import styled, { keyframes } from 'styled-components';
+import logo from '../assets/personal-data.png';
+
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -109,6 +111,28 @@ const IconWrapper = styled.div`
   }
 `;
 
+const DataProtectionSection = styled.div`
+  margin-top: 2rem;
+  text-align: center;
+  animation: ${fadeIn} 0.5s ease-out 0.4s backwards;
+`;
+
+const DataProtectionImage = styled.img`
+  width: 120px;
+  height: auto;
+  margin-bottom: 1rem;
+`;
+
+const DataProtectionText = styled.p`
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 80%;
+  margin: 0 auto;
+  font-weight: 800;
+  font-family: 'Ice Sans', sans-serif;
+`;
+
 const InitialScreen = ({ onSelectOption }) => {
   const [hoveredOption, setHoveredOption] = useState(null);
   
@@ -131,6 +155,13 @@ const InitialScreen = ({ onSelectOption }) => {
         </IconWrapper>
         Register New Identity
       </OptionButton>
+
+      <DataProtectionSection>
+        <DataProtectionImage src={logo} alt="Certified Data Protection" />
+        <DataProtectionText>
+          Your personal data is protected with industry-leading security standards and encryption
+        </DataProtectionText>
+      </DataProtectionSection>
     </Container>
   );
 };
