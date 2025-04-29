@@ -13,6 +13,7 @@ import KYCDataVerification from './KYCDataVerification';
 import DigitalIdCreation from './DigitalIdCreation';
 import logo from '../assets/logo.jpg';
 import { issueCredential, verifyCredential } from '../services/credentialService';
+import apiService from '../services/api';
 import config from '../config';
 
 const fadeIn = keyframes`
@@ -249,10 +250,41 @@ const KYCFlow = () => {
     setCurrentStep(2);
   };
 
-  const handlePhoneVerified = () => {
-    setPhoneVerified(true);
-    setVerifyingKYCData(true);
-    setCurrentStep(3);
+  const handlePhoneVerified = async () => {
+    try {
+      setLoading(true);
+      
+      // Make the verify API call
+      const verifyData = {
+        testMode: true,
+        userConsent: true,
+        clientReference: "test2",
+        checks: ["prefill"],
+        phoneNumber: phoneNumber,
+        dob: dateOfBirth,
+        addressLimit: 2,
+        ssn: "123-45-6789",
+        country: "USA"
+      };
+
+      const response = await apiService.post('/verify', verifyData);
+      
+      // Store the verification response data
+      setKycData(response);
+      
+      setPhoneVerified(true);
+      setVerifyingKYCData(true);
+      setCurrentStep(3);
+    } catch (error) {
+      console.error('Verification API error:', error);
+      setNotification({
+        show: true,
+        message: 'Error during verification. Please try again.',
+        type: 'error'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleKYCDataVerified = (userData) => {
