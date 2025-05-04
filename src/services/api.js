@@ -76,16 +76,16 @@ class ApiService {
 
   async verify(userData) {
     const verifyData = {
-      testMode:true,
+      testMode: true,
       checks: ["prefill"],
       country: "USA",
       userConsent: true,
       clientReference: "test7",
       ssn: "123-45-6789",
-      phoneNumber:"+12506581904",
-      emailLimit:2,
-      addressLimit:2      
-}
+      phoneNumber: "+12506581904",
+      emailLimit: 2,
+      addressLimit: 2
+    };
 
     return this.post('/verify', verifyData);
   }

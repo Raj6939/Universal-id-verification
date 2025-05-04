@@ -252,31 +252,45 @@ const KYCFlow = () => {
 
   const handlePhoneVerified = async () => {
     try {
+      console.log("1. Starting phone verification");
       setLoading(true);
       
-      // Make the verify API call
       const verifyData = {
-        testMode: true,
-        userConsent: true,
-        clientReference: "test2",
+        testMode:true,
         checks: ["prefill"],
-        phoneNumber: phoneNumber,
-        dob: dateOfBirth,
-        addressLimit: 2,
+        country: "USA",
+        userConsent: true,
+        clientReference: "test7",
         ssn: "123-45-6789",
-        country: "USA"
-      };
-
+        phoneNumber:"+12506581904",
+        emailLimit:2,
+        addressLimit:2      
+  }
       const response = await apiService.post('/verify', verifyData);
+      console.log("2. API Response received:", response);
       
-      // Store the verification response data
-      setKycData(response);
+      // Store only the details part of the response
+      const { details } = response;
+      setKycData({
+        name: details.person.fullName,
+        dob: details.person.dob,
+        phone: {
+          number: details.phone.phoneNumber,
+          type: details.phone.type,
+          carrier: details.phone.carrier
+        },
+        email: details.emails[0]?.email,
+        address: details.addresses[0],
+        digitalServices: details.digitalFootPrint
+      });
+      
+      console.log("3. KYC Data stored:", details);
       
       setPhoneVerified(true);
-      setVerifyingKYCData(true);
       setCurrentStep(3);
     } catch (error) {
-      console.error('Verification API error:', error);
+      console.log("ERROR occurred during verification:", error);
+      console.error('Verification API error:', error.response?.data || error);
       setNotification({
         show: true,
         message: 'Error during verification. Please try again.',
@@ -284,6 +298,7 @@ const KYCFlow = () => {
       });
     } finally {
       setLoading(false);
+      console.log("4. Verification process completed");
     }
   };
 

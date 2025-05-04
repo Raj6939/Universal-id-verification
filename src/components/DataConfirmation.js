@@ -208,7 +208,7 @@ const ConfirmButton = styled.button`
 const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, address, kycData, onComplete, onEdit }) => {
   const formatDate = (date) => {
     if (!date) return 'Not provided';
-    return date.toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -217,15 +217,7 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, address, kycDat
   
   const formatPhone = (phone) => {
     if (!phone) return 'Not provided';
-    
-    // Simple formatting for display
-    if (phone.startsWith('+')) {
-      const countryCode = phone.substring(0, 3);
-      const restOfNumber = phone.substring(3);
-      return `${countryCode} ${restOfNumber}`;
-    }
-    
-    return phone;
+    return `+${phone.number} (${phone.type})`;
   };
   
   const handleEditClick = (step) => {
@@ -256,34 +248,13 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, address, kycDat
             <DataHeader>
               <DataTitle>
                 <DataIcon>👤</DataIcon>
-                Identity
-              </DataTitle>
-              <EditButton onClick={() => handleEditClick(0)}>Edit</EditButton>
-            </DataHeader>
-            <DataContent>
-              <DataText>Facial recognition completed</DataText>
-              {kycData && kycData.identity && (
-                <DataText>SSN: {kycData.identity}</DataText>
-              )}
-            </DataContent>
-          </DataSection>
-          
-          <DataSection>
-            <DataHeader>
-              <DataTitle>
-                <DataIcon>📅</DataIcon>
                 Personal Information
               </DataTitle>
               <EditButton onClick={() => handleEditClick(1)}>Edit</EditButton>
             </DataHeader>
             <DataContent>
-              <DataText>Date of Birth: {formatDate(dateOfBirth)}</DataText>
-              {kycData && kycData.tenure && (
-                <DataText>Lifetime Tenure: {kycData.tenure}</DataText>
-              )}
-              {kycData && kycData.changes && (
-                <DataText>Change Activity: {kycData.changes}</DataText>
-              )}
+              <DataText>Full Name: {kycData?.name || 'Not provided'}</DataText>
+              <DataText>Date of Birth: {formatDate(kycData?.dob)}</DataText>
             </DataContent>
           </DataSection>
           
@@ -293,56 +264,28 @@ const DataConfirmation = ({ faceImage, dateOfBirth, phoneNumber, address, kycDat
                 <DataIcon>📱</DataIcon>
                 Contact Details
               </DataTitle>
-              <EditButton onClick={(e) => {
-                e.stopPropagation();
-                handleEditClick(1);
-              }}>Edit</EditButton>
+              <EditButton onClick={() => handleEditClick(1)}>Edit</EditButton>
             </DataHeader>
             <DataContent>
-              <DataText>Phone Number: {formatPhone(phoneNumber)} (Verified)</DataText>
-              {kycData && kycData.altPhones && (
-                <DataText>Alternative Numbers: {kycData.altPhones}</DataText>
-              )}
-              {kycData && kycData.email && (
-                <DataText>Email: {kycData.email}</DataText>
-              )}
+              <DataText>Phone: {formatPhone(kycData?.phone)} {kycData?.phone?.carrier && `(${kycData.phone.carrier})`}</DataText>
+              {kycData?.email && <DataText>Email: {kycData.email}</DataText>}
             </DataContent>
           </DataSection>
           
           {/* Address Section */}
-          {address && (
+          {kycData?.address && (
             <DataSection>
               <DataHeader>
                 <DataTitle>
                   <DataIcon>🏠</DataIcon>
                   Residential Address
                 </DataTitle>
-                <EditButton onClick={(e) => {
-                  e.stopPropagation();
-                  handleEditClick(1);
-                }}>Edit</EditButton>
+                <EditButton onClick={() => handleEditClick(1)}>Edit</EditButton>
               </DataHeader>
               <DataContent>
-                <DataText>{address.streetAddress}</DataText>
-                <DataText>{address.city}, {address.stateProvince} {address.postalCode}</DataText>
-              </DataContent>
-            </DataSection>
-          )}
-          
-          {kycData && kycData.address && !address && (
-            <DataSection>
-              <DataHeader>
-                <DataTitle>
-                  <DataIcon>🏠</DataIcon>
-                  Address
-                </DataTitle>
-                <EditButton onClick={(e) => {
-                  e.stopPropagation();
-                  handleEditClick(1);
-                }}>Edit</EditButton>
-              </DataHeader>
-              <DataContent>
-                <DataText>{kycData.address}</DataText>
+                <DataText>{kycData.address.address1}</DataText>
+                {kycData.address.address2 && <DataText>{kycData.address.address2}</DataText>}
+                <DataText>{kycData.address.city}, {kycData.address.state} {kycData.address.postalCode}</DataText>
               </DataContent>
             </DataSection>
           )}

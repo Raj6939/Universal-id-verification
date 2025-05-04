@@ -181,18 +181,18 @@ const StatusWrapper = styled.div`
   width: 100%;
 `;
 
-const LoadingSpinner = keyframes`
+const LoadingSpinnerAnimation = keyframes`
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 `;
 
-const Spinner = styled.div`
+const LoadingSpinnerComponent = styled.div`
   width: 20px;
   height: 20px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: white;
-  animation: ${LoadingSpinner} 0.8s linear infinite;
+  animation: ${LoadingSpinnerAnimation} 0.8s linear infinite;
   margin-left: 12px;
 `;
 
@@ -206,6 +206,19 @@ const SuccessMessage = styled.div`
   padding: 4px 0;
 `;
 
+const ProcessingMessage = styled.div`
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  animation: ${fadeIn} 0.3s ease-out;
+  flex: 1;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const PhoneVerification = ({ phoneNumber, onComplete }) => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timeLeft, setTimeLeft] = useState(60);
@@ -213,6 +226,7 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [inputRefs] = useState(Array(6).fill(0).map(() => React.createRef()));
 
   // Format phone number for display
@@ -288,7 +302,7 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
     console.log(`Resending OTP to ${phoneNumber}`);
   };
   
-  const handleVerifyOtp = () => {
+  const handleVerifyOtp = async () => {
     const otpValue = otp.join('');
     
     if (otpValue.length !== 6) {
@@ -298,24 +312,24 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
     
     setIsVerifying(true);
     setError('');
+    setIsProcessing(true);
     
-    // Simulate API verification delay
-    setTimeout(() => {
-      setIsVerifying(false);
-      
-      // For demo purposes, let's consider "123456" as valid OTP
-      if (otpValue === '123456') {
-        setSuccess(true);
-        // Proceed to next step after showing success message
-        setTimeout(() => {
-          if (onComplete) {
-            onComplete();
-          }
-        }, 1500);
-      } else {
-        setError('Invalid verification code. Please try again.');
+    // For demo purposes, let's consider "123456" as valid OTP
+    if (otpValue === '123456') {
+      setSuccess(true);
+      // Call onComplete and wait for the API verification
+      try {
+        await onComplete();
+      } catch (error) {
+        setError('Verification failed. Please try again.');
+        setSuccess(false);
       }
-    }, 1500);
+    } else {
+      setError('Invalid verification code. Please try again.');
+    }
+    
+    setIsVerifying(false);
+    setIsProcessing(false);
   };
   
   const isOtpComplete = otp.every(digit => digit !== '');
@@ -340,7 +354,7 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
               value={digit}
               onChange={(e) => handleOtpChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
-              disabled={success}
+              disabled={success || isProcessing}
             />
           ))}
         </OtpContainer>
@@ -351,13 +365,22 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
           </StatusWrapper>
         )}
         
-        {success && (
+        {success && !isProcessing && (
           <StatusWrapper>
             <SuccessMessage>Phone verified successfully</SuccessMessage>
           </StatusWrapper>
         )}
         
-        {!success && (
+        {isProcessing && (
+          <StatusWrapper>
+            <ProcessingMessage>
+              Verifying your identity...
+              <LoadingSpinnerComponent />
+            </ProcessingMessage>
+          </StatusWrapper>
+        )}
+        
+        {!success && !isProcessing && (
           <ResendButton 
             onClick={handleResendOtp} 
             disabled={isResendDisabled}
@@ -369,12 +392,12 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
         
         <Button 
           onClick={handleVerifyOtp}
-          disabled={!isOtpComplete || isVerifying || success}
+          disabled={!isOtpComplete || isVerifying || success || isProcessing}
         >
-          {isVerifying ? (
+          {isVerifying || isProcessing ? (
             <>
               Verifying
-              <Spinner />
+              <LoadingSpinnerComponent />
             </>
           ) : success ? (
             "Verified"
