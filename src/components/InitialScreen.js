@@ -153,7 +153,20 @@ const InitialScreen = ({ onSelectOption }) => {
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" fill="currentColor"/>
           </svg>
         </IconWrapper>
-        Register New Identity
+        Register New ID
+      </OptionButton>
+
+      <OptionButton
+        onClick={() => onSelectOption('share')}
+        onMouseEnter={() => setHoveredOption('share')}
+        onMouseLeave={() => setHoveredOption(null)}
+      >
+        <IconWrapper isHovered={hoveredOption === 'share'}>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 16.08c-0.76 0-1.44 0.3-1.96 0.77l-7.13-4.13c0.05-0.25 0.09-0.51 0.09-0.77s-0.03-0.52-0.09-0.77l7.12-4.13c0.54 0.5 1.25 0.81 2.04 0.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 0.26 0.03 0.52 0.09 0.77l-7.12 4.13c-0.54-0.5-1.25-0.81-2.04-0.81-1.66 0-3 1.34-3 3s1.34 3 3 3c0.79 0 1.5-0.31 2.04-0.81l7.13 4.13c-0.06 0.25-0.09 0.51-0.09 0.77 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>
+          </svg>
+        </IconWrapper>
+        Share Existing Identity
       </OptionButton>
 
       <DataProtectionSection>

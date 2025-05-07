@@ -11,6 +11,7 @@ import PinSetup from './PinSetup';
 import ProgressIndicator from './ProgressIndicator';
 import KYCDataVerification from './KYCDataVerification';
 import DigitalIdCreation from './DigitalIdCreation';
+import QRScanner from './QRScanner';
 import logo from '../assets/logo.jpg';
 import { issueCredential, verifyCredential } from '../services/credentialService';
 import apiService from '../services/api';
@@ -169,7 +170,7 @@ const LogoImage = styled.img`
 `;
 
 const KYCFlow = () => {
-  const [flow, setFlow] = useState('initial'); // 'initial', 'register'
+  const [flow, setFlow] = useState('initial'); // 'initial', 'register', 'share'
   const [currentStep, setCurrentStep] = useState(0);
   const [faceImage, setFaceImage] = useState(null);
   const [dateOfBirth, setDateOfBirth] = useState(null);
@@ -189,6 +190,7 @@ const KYCFlow = () => {
     type: 'success'
   });
   const [ws, setWs] = useState(null);
+  const [scannedQR, setScannedQR] = useState(null);
 
   const steps = ['Liveness Check', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Digital ID', 'Confirm Data', 'Setup PIN', 'Complete'];
 
@@ -225,6 +227,9 @@ const KYCFlow = () => {
     setFlow(selectedFlow);
     if (selectedFlow === 'register') {
       setCurrentStep(0);
+    }
+    if (selectedFlow === 'share') {
+      setScannedQR(null);
     }
   };
 
@@ -479,6 +484,21 @@ const KYCFlow = () => {
           default:
             return null;
         }
+      case 'share':
+        if (!scannedQR) {
+          return <QRScanner onScanComplete={setScannedQR} />;
+        }
+        // Placeholder for next step after QR scan
+        return (
+          <CompletionCard>
+            <CompletionIcon>✓</CompletionIcon>
+            <CompletionTitle>QR Scanned</CompletionTitle>
+            <CompletionText>
+              QR Data: {scannedQR}
+            </CompletionText>
+            {/* Add PIN entry or data selection here as next step */}
+          </CompletionCard>
+        );
       default:
         return null;
     }
