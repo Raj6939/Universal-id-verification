@@ -13,11 +13,14 @@
     "dev": "react-scripts start"
   },
   "dependencies": {
+    "@firebase/firestore": "^4.7.12",
+    "@firebase/storage": "^0.12.6",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.9.0",
     "face-api.js": "^0.22.2",
+    "firebase": "^10.14.1",
     "html5-qrcode": "^2.3.8",
     "qrcode.react": "^3.1.0",
     "react": "^18.2.0",

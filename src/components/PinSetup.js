@@ -248,6 +248,21 @@ const SuccessIcon = styled.div`
   }
 `;
 
+const LoadingSpinner = styled.div`
+  width: 30px;
+  height: 30px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #26c6da;
+  border-radius: 50%;
+  margin: 1rem auto;
+  animation: spin 1s linear infinite;
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+`;
+
 const PinSetup = ({ onComplete }) => {
   const [pin, setPin] = useState(['', '', '', '']);
   const [confirmPin, setConfirmPin] = useState(['', '', '', '']);
@@ -256,6 +271,8 @@ const PinSetup = ({ onComplete }) => {
   const [error, setError] = useState('');
   const [showError, setShowError] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showCheckMark, setShowCheckMark] = useState(false);
   
   const inputRef = useRef(null);
   
@@ -304,16 +321,25 @@ const PinSetup = ({ onComplete }) => {
         // Check if confirmation is complete
         if (activeIndex === 3) {
           // Check if PINs match
-          setTimeout(() => {
+          setTimeout(async () => {
             const originalPin = pin.join('');
             const confirmedPin = newConfirmPin.join('');
             
             if (originalPin === confirmedPin) {
-              // PINs match, show success and complete setup
+              // PINs match, show loader first
               setSuccess(true);
-              setTimeout(() => {
-                onComplete && onComplete(originalPin);
-              }, 1000);
+              setIsLoading(true);
+              
+              // After 3 seconds, show check mark and complete
+              setTimeout(async () => {
+                setIsLoading(false);
+                setShowCheckMark(true);
+                try {
+                  await onComplete(originalPin);
+                } catch (error) {
+                  console.error('Error completing PIN setup:', error);
+                }
+              }, 3000);
             } else {
               // PINs don't match, show error and reset confirmation
               setError('PINs do not match. Please try again.');
@@ -390,11 +416,16 @@ const PinSetup = ({ onComplete }) => {
         </StepIndicator>
         
         {success ? (
-          <SuccessIcon show={success}>
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="white"/>
-            </svg>
-          </SuccessIcon>
+          <>
+            {isLoading && <LoadingSpinner />}
+            {showCheckMark && (
+              <SuccessIcon show={true}>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="white"/>
+                </svg>
+              </SuccessIcon>
+            )}
+          </>
         ) : (
           <PinContainer>
             {[0, 1, 2, 3].map((index) => (

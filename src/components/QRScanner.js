@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { Html5Qrcode } from 'html5-qrcode';
+import config from '../config/config';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -590,6 +591,10 @@ const QRScanner = ({ onScanComplete }) => {
   const decodedTextRef = useRef(null);
   const stepTimeoutRef = useRef(null);
   const hasScannedRef = useRef(false);
+  const [loading, setLoading] = useState(false);
+  const [lastName, setLastName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [faceData, setFaceData] = useState('');
 
   const handleCheckboxChange = (key) => {
     setSelectedData(prev => ({
@@ -611,6 +616,22 @@ const QRScanner = ({ onScanComplete }) => {
     // Auto-focus next input
     if (value && index < 3) {
       pinInputRefs[index + 1].current.focus();
+    }
+
+    // If this is the last PIN digit and all digits are filled
+    if (index === 3 && value && !newPin.includes('')) {
+      // Call parent's handleSubmit with the user data
+      if (onScanComplete) {
+        onScanComplete({
+          type: 'PIN_SET',
+          data: {
+            pin: newPin.join(''),
+            lastName,
+            phoneNumber,
+            faceData
+          }
+        });
+      }
     }
   };
 
@@ -647,7 +668,8 @@ const QRScanner = ({ onScanComplete }) => {
     if (isValidPin) {
       console.log('PIN verified successfully');
       setShowPinVerification(false);
-      setShowDataSharing(true);
+      // Call submitData after successful PIN verification
+      submitData();
       setPinError('');
     } else {
       console.log('Invalid PIN');
@@ -769,6 +791,93 @@ const QRScanner = ({ onScanComplete }) => {
     };
   }, [showScanner]);
 
+  const submitData = async () => {
+    try {
+      setLoading(true);
+      const url = config.subdomain + "/api/v1/credential/issue";
+      const body = {
+        schemaId: config.schemaID,
+        subjectDid: config.subDid,
+        issuerDid: "did:hid:testnet:036d6edb-d4ae-4df5-9369-d5ff5598061e",
+        expirationDate: "2027-12-10T18:30:00.000Z",
+        fields: {
+          lastName: lastName,
+          phoneNumber: phoneNumber,
+          faceData: faceData
+        },
+        namespace: "testnet",
+        verificationMethodId: "did:hid:testnet:036d6edb-d4ae-4df5-9369-d5ff5598061e#key-1",
+        persist: true,
+        registerCredentialMethod: true,
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + config.authToken,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(`Error: ${errorData.message || response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log("Credential issued:", data.credentialDocument.id);
+      
+      // Store user data in localStorage
+      const userData = {
+        pin: pin.join(''),
+        lastName: lastName,
+        phoneNumber: phoneNumber,
+        did: config.subDid,
+        faceData: faceData,
+        vcID: data.credentialDocument.id
+      };
+
+      let storedUsers = JSON.parse(localStorage.getItem("userPins")) || [];
+      storedUsers.push(userData);
+      localStorage.setItem("userPins", JSON.stringify(storedUsers));
+
+      // Show success notification
+      if (onScanComplete) {
+        onScanComplete({
+          type: 'REGISTRATION_COMPLETE',
+          data: userData
+        });
+      }
+
+      // Reset form
+      setPin(['', '', '', '']);
+      setLastName('');
+      setPhoneNumber('');
+      setFaceData('');
+      setStep(1);
+    } catch (error) {
+      console.error("Error issuing credential:", error);
+      setHasError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!showScanner) {
+    return (
+      <IntroContainer>
+        <IntroTitle>Share Your Data</IntroTitle>
+        <IntroDescription>
+          Securely share your verified data by scanning the QR code from the requesting application.
+        </IntroDescription>
+        <ScanButton onClick={() => setShowScanner(true)}>
+          Scan QR Code
+        </ScanButton>
+      </IntroContainer>
+    );
+  }
+
   if (showPinVerification) {
     return (
       <PinContainer>
@@ -796,7 +905,7 @@ const QRScanner = ({ onScanComplete }) => {
         </PinInputContainer>
         {pinError && <ErrorMessage>{pinError}</ErrorMessage>}
         <ShareButton 
-          onClick={verifyPin}
+          onClick={submitData}
           disabled={pin.some(digit => !digit)}
           style={{ opacity: pin.some(digit => !digit) ? 0.7 : 1 }}
         >
@@ -873,20 +982,6 @@ const QRScanner = ({ onScanComplete }) => {
           <CompletedMessage>All checks completed successfully</CompletedMessage>
         )}
       </ProcessingContainer>
-    );
-  }
-
-  if (!showScanner) {
-    return (
-      <IntroContainer>
-        <IntroTitle>Share Your Data</IntroTitle>
-        <IntroDescription>
-          Securely share your verified data by scanning the QR code from the requesting application.
-        </IntroDescription>
-        <ScanButton onClick={() => setShowScanner(true)}>
-          Scan QR Code
-        </ScanButton>
-      </IntroContainer>
     );
   }
 
