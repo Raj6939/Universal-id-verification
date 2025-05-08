@@ -51,6 +51,8 @@ export const verifyUserPin = async (pin) => {
     const credentialData = await response.json();
     
     // Format the data for selective disclosure
+    console.log("Hi i am credentialData");
+    console.log(credentialData);
     const formattedData = {
       name: credentialData.credentialDocument.credentialSubject.lastName,
       nationalID: "2823921212",

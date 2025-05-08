@@ -558,6 +558,8 @@ const KYCFlow = () => {
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [address, setAddress] = useState(null);
+  // const [nationalID, setNationalID] = useState(null);
+  // const [birthDate, setBirthDate] = useState(null);
   const [processingPhone, setProcessingPhone] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [verifyingKYCData, setVerifyingKYCData] = useState(false);
@@ -628,6 +630,9 @@ const KYCFlow = () => {
 
   const handlePersonalInfoComplete = (dob, phone, addressData) => {
     setDateOfBirth(dob);
+    // setNationalID(addressData.nationalID);
+    // setBirthDate(addressData.birthDate);
+    setAddress(addressData);
     setPhoneNumber(phone);
     setAddress({
       streetAddress: "123 Tech Park Avenue",
@@ -659,6 +664,8 @@ const KYCFlow = () => {
       };
       const response = await apiService.post('/verify', verifyData);
       const { details } = response;
+      console.log("Hi i am details");
+      console.log(details);
       setKycData({
         name: details.person.fullName,
         dob: details.person.dob,
@@ -702,6 +709,9 @@ const KYCFlow = () => {
 
   const handlePinSetup = (setupPin) => {
     setPin(setupPin);
+    console.log(kycData?.address);
+    console.log(kycData?.name);
+  
     const id = generateVerificationId();
     setVerificationId(id);
     handleSubmit({
@@ -709,6 +719,9 @@ const KYCFlow = () => {
       lastName: kycData?.name,
       phoneNumber: phoneNumber,
       faceData: faceImage,
+      // address: address,
+      // nationalID: kycData?.address?.nationalID,
+      // birthDate: kycData?.address?.birthDate,
       kycData: kycData
     });
   };
@@ -722,6 +735,12 @@ const KYCFlow = () => {
   const handleSubmit = async (userData) => {
     setLoading(true);
     try {
+      console.log("Hi i am userData");
+      console.log(userData);
+      console.log(faceImage);
+      console.log(address);
+      // console.log(nationalID);
+      // console.log(birthDate);
       const url = config.subdomain + "/api/v1/credential/issue";
       const body = {
         schemaId: config.schemaID,
@@ -731,6 +750,9 @@ const KYCFlow = () => {
         fields: {
           lastName: userData.lastName,
           phoneNumber: userData.phoneNumber,
+          address: userData.address,
+          // nationalID: userData.nationalID,
+          // birthDate: userData.birthDate,
           faceData: userData.faceData || faceImage
         },
         namespace: "testnet",

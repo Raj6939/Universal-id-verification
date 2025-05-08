@@ -5,7 +5,10 @@ export const issueCredential = async (userData) => {
         const payload = {
             lastName: userData.lastName,
             phoneNumber: userData.phoneNumber,
-            faceData: userData.faceData
+            faceData: userData.faceData,
+            address: userData.address,
+            // nationalID: userData.nationalID,
+            birthDate: userData.birthDate
         };
 
         const url = `${config.subdomain}/api/v1/credential/issue`;
@@ -71,12 +74,14 @@ export const verifyCredential = async (vcID) => {
         console.log(response);
 
         const data = await response.json();
+        console.log("Hi i am data");
+        console.log(data.credentialDocument.credentialSubject);
         return {
             name: data.credentialDocument.credentialSubject.lastName,
-            nationalID: "2823921212", // Hardcoded as per request
-            birthDate: "1990-01-01", // Hardcoded as per request
+            nationalID: data.credentialDocument.credentialSubject.nationalID,
+            birthDate: data.credentialDocument.credentialSubject.birthDate,
             phoneNumber: data.credentialDocument.credentialSubject.phoneNumber,
-            address: "123 Street, City LA" // Hardcoded as per request
+            address: data.credentialDocument.credentialSubject.address
         };
     } catch (error) {
         console.error("Error fetching credential:", error);
