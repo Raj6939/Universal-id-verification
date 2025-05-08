@@ -292,17 +292,9 @@ const StepNumber = styled.div`
   flex-shrink: 0;
   transition: background 0.3s ease;
 
-  ${props => props.$completed && `
-    &::after {
-      content: '✓';
-    }
-  `}
-
-  ${props => !props.$completed && `
-    &::after {
-      content: '${props.$number}';
-    }
-  `}
+  &::after {
+    content: ${props => props.$completed ? "'✓'" : `'${props.$number}'`};
+  }
 `;
 
 const StepContent = styled.div`
@@ -353,39 +345,340 @@ const ProgressIndicator = styled.div`
   }
 `;
 
+const CompletedMessage = styled.div`
+  margin-top: 2rem;
+  text-align: center;
+  color: #48bb78;
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  &::before {
+    content: '✓';
+    font-size: 1.3rem;
+  }
+`;
+
+const DataSharingContainer = styled(ProcessingContainer)`
+  padding: 2rem;
+`;
+
+const DataList = styled.div`
+  width: 100%;
+  max-width: 360px;
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const DataItem = styled.label`
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
+  background: ${props => props.$checked ? 'rgba(38, 198, 218, 0.1)' : '#f7fafc'};
+  border: 2px solid ${props => props.$checked ? '#26c6da' : '#e2e8f0'};
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    background: ${props => props.$checked ? 'rgba(38, 198, 218, 0.15)' : '#edf2f7'};
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const CheckboxContainer = styled.div`
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin-right: 1rem;
+  flex-shrink: 0;
+`;
+
+const HiddenCheckbox = styled.input`
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+`;
+
+const CustomCheckbox = styled.div`
+  width: 24px;
+  height: 24px;
+  border: 2px solid ${props => props.$checked ? '#26c6da' : '#cbd5e0'};
+  border-radius: 8px;
+  background: ${props => props.$checked ? '#26c6da' : 'white'};
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+
+  &::after {
+    content: '✓';
+    font-size: 16px;
+    opacity: ${props => props.$checked ? 1 : 0};
+    transform: ${props => props.$checked ? 'scale(1)' : 'scale(0.5)'};
+    transition: all 0.2s ease;
+  }
+`;
+
+const DataContent = styled.div`
+  flex-grow: 1;
+`;
+
+const DataLabel = styled.span`
+  font-size: 1.1rem;
+  color: #2d3748;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.25rem;
+`;
+
+const DataDescription = styled.span`
+  font-size: 0.9rem;
+  color: #718096;
+  display: block;
+`;
+
+const ShareButton = styled(ScanButton)`
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 360px;
+  background: #26c6da;
+  padding: 1.25rem;
+  font-size: 1.1rem;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    background: #20b2d2;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(38, 198, 218, 0.2);
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+`;
+
+const PinContainer = styled(ProcessingContainer)`
+  padding: 2rem;
+`;
+
+const PinInputContainer = styled.div`
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+`;
+
+const PinInput = styled.input`
+  width: 50px;
+  height: 60px;
+  border: 2px solid ${props => props.$error ? '#f56565' : '#e2e8f0'};
+  border-radius: 12px;
+  font-size: 1.5rem;
+  text-align: center;
+  background: ${props => props.$error ? '#fff5f5' : 'white'};
+  outline: none;
+  transition: all 0.2s ease;
+
+  &:focus {
+    border-color: #26c6da;
+    box-shadow: 0 0 0 3px rgba(38, 198, 218, 0.2);
+  }
+`;
+
+const ErrorMessage = styled.div`
+  color: #f56565;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+  text-align: center;
+`;
+
+const PinDescription = styled.p`
+  color: #718096;
+  font-size: 1rem;
+  text-align: center;
+  margin: 1rem 0;
+  max-width: 80%;
+  margin: 1rem auto;
+`;
+
+const dataItems = [
+  {
+    key: 'personalInfo',
+    label: 'Personal Information',
+    description: 'Name, Date of Birth, and Address'
+  },
+  {
+    key: 'bankDetails',
+    label: 'Bank Account Details',
+    description: 'Account Number and Branch Information'
+  },
+  {
+    key: 'kycDocuments',
+    label: 'KYC Documents',
+    description: 'Identity and Address Proof Documents'
+  },
+  {
+    key: 'contactInfo',
+    label: 'Contact Information',
+    description: 'Phone Number and Email Address'
+  }
+];
+
 const steps = [
   {
-    title: 'Verifying Request',
-    description: 'Validating your secure banking request'
+    title: 'Verifying ABC Bank Request',
+    description: 'Validating your secure banking credentials'
   },
   {
-    title: 'Processing Data',
-    description: 'Setting up encrypted data transfer'
+    title: 'Processing QR Request',
+    description: 'Decoding encrypted QR data'
   },
   {
-    title: 'Completing',
-    description: 'Finalizing your verification'
+    title: 'Initializing Details',
+    description: 'Setting up your secure session'
   }
 ];
 
 const QRScanner = ({ onScanComplete }) => {
   const [showScanner, setShowScanner] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [processingStep, setProcessingStep] = useState(0);
+  const [step, setStep] = useState(0);
+  const [showDataSharing, setShowDataSharing] = useState(false);
+  const [showPinVerification, setShowPinVerification] = useState(false);
+  const [pin, setPin] = useState(['', '', '', '']);
+  const [pinError, setPinError] = useState('');
+  const pinInputRefs = [useRef(), useRef(), useRef(), useRef()];
+  const [selectedData, setSelectedData] = useState({
+    personalInfo: true,
+    bankDetails: true,
+    kycDocuments: true,
+    contactInfo: true
+  });
   const scannerRef = useRef(null);
   const isRunningRef = useRef(false);
+  const decodedTextRef = useRef(null);
+  const stepTimeoutRef = useRef(null);
+  const hasScannedRef = useRef(false);
+
+  const handleCheckboxChange = (key) => {
+    setSelectedData(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
+
+  const handlePinChange = (index, value) => {
+    if (value.length > 1) {
+      value = value[0];
+    }
+    
+    const newPin = [...pin];
+    newPin[index] = value;
+    setPin(newPin);
+    setPinError('');
+
+    // Auto-focus next input
+    if (value && index < 3) {
+      pinInputRefs[index + 1].current.focus();
+    }
+  };
+
+  const handlePinKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !pin[index] && index > 0) {
+      pinInputRefs[index - 1].current.focus();
+    }
+  };
+
+  const verifyPin = () => {
+    const enteredPin = pin.join('');
+    // Get stored pins from localStorage
+    const storedUsers = JSON.parse(localStorage.getItem('userPins')) || [];
+    const matchedUser = storedUsers.find(user => user.pin === enteredPin);
+
+    if (matchedUser) {
+      setShowPinVerification(false);
+      setShowDataSharing(true);
+      setPinError('');
+    } else {
+      setPinError('Incorrect PIN. Please try again.');
+      setPin(['', '', '', '']);
+      pinInputRefs[0].current.focus();
+    }
+  };
+
+  const handleShareData = () => {
+    if (onScanComplete && decodedTextRef.current) {
+      onScanComplete({
+        qrData: decodedTextRef.current,
+        sharedData: selectedData
+      });
+    }
+  };
+
+  // Clear any existing timeouts
+  const clearStepTimeout = () => {
+    if (stepTimeoutRef.current) {
+      clearTimeout(stepTimeoutRef.current);
+      stepTimeoutRef.current = null;
+    }
+  };
+
+  // Progress to the next step
+  const progressToNextStep = () => {
+    clearStepTimeout();
+    console.log('Current step:', step);
+    if (step >= 1 && step < 3) {
+      console.log('Progressing to step:', step + 1);
+      stepTimeoutRef.current = setTimeout(() => {
+        setStep(step + 1);
+      }, 2500);
+    } else if (step === 3) {
+      console.log('Showing PIN verification');
+      stepTimeoutRef.current = setTimeout(() => {
+        setShowPinVerification(true);
+      }, 1000);
+    }
+  };
 
   useEffect(() => {
-    let timer;
-    if (processingStep > 0 && processingStep <= steps.length) {
-      timer = setTimeout(() => {
-        setProcessingStep(prev => prev + 1);
-      }, 2000);
+    if (step >= 1) {
+      progressToNextStep();
     }
     return () => {
-      if (timer) clearTimeout(timer);
+      clearStepTimeout();
     };
-  }, [processingStep]);
+  }, [step, onScanComplete]);
 
   const stopScanner = async () => {
     try {
@@ -394,7 +687,7 @@ const QRScanner = ({ onScanComplete }) => {
         isRunningRef.current = false;
       }
     } catch (error) {
-      console.log("Stop scanner error:", error);
+      console.error("Stop scanner error:", error);
     }
   };
 
@@ -416,15 +709,18 @@ const QRScanner = ({ onScanComplete }) => {
             aspectRatio: 1.0
           },
           async (decodedText) => {
-            console.log("QR Code scanned:", decodedText);
-            await stopScanner();
-            setProcessingStep(1);
-            if (onScanComplete) {
-              onScanComplete(decodedText);
+            if (!hasScannedRef.current) {
+              console.log("QR Code scanned:", decodedText);
+              hasScannedRef.current = true;
+              await stopScanner();
+              decodedTextRef.current = decodedText;
+              setStep(1);
             }
           },
           (error) => {
-            console.log("QR Scan error:", error);
+            if (!hasScannedRef.current) {
+              console.log("QR Scan error:", error);
+            }
           }
         );
         
@@ -436,46 +732,121 @@ const QRScanner = ({ onScanComplete }) => {
     };
 
     if (showScanner) {
+      hasScannedRef.current = false;
       initializeScanner();
     }
 
     return () => {
+      clearStepTimeout();
       stopScanner().finally(() => {
         scannerRef.current = null;
       });
     };
-  }, [showScanner, onScanComplete]);
+  }, [showScanner]);
 
-  if (processingStep > 0) {
+  if (showPinVerification) {
+    return (
+      <PinContainer>
+        <SecurityBadge>Secure Connection</SecurityBadge>
+        <ProcessingTitle>Verify Your PIN</ProcessingTitle>
+        <PinDescription>
+          Please enter your 4-digit PIN to access your KYC data
+        </PinDescription>
+        <PinInputContainer>
+          {pin.map((digit, index) => (
+            <PinInput
+              key={index}
+              ref={pinInputRefs[index]}
+              type="text"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handlePinChange(index, e.target.value)}
+              onKeyDown={(e) => handlePinKeyDown(index, e)}
+              $error={!!pinError}
+              pattern="[0-9]*"
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          ))}
+        </PinInputContainer>
+        {pinError && <ErrorMessage>{pinError}</ErrorMessage>}
+        <ShareButton 
+          onClick={verifyPin}
+          disabled={pin.some(digit => !digit)}
+          style={{ opacity: pin.some(digit => !digit) ? 0.7 : 1 }}
+        >
+          Verify PIN
+        </ShareButton>
+      </PinContainer>
+    );
+  }
+
+  if (showDataSharing) {
+    return (
+      <DataSharingContainer>
+        <SecurityBadge>Secure Connection</SecurityBadge>
+        <ProcessingTitle>Share Data with ABC Bank</ProcessingTitle>
+        <DataList>
+          {dataItems.map(item => (
+            <DataItem 
+              key={item.key}
+              $checked={selectedData[item.key]}
+            >
+              <CheckboxContainer>
+                <HiddenCheckbox 
+                  type="checkbox"
+                  checked={selectedData[item.key]}
+                  onChange={() => handleCheckboxChange(item.key)}
+                />
+                <CustomCheckbox $checked={selectedData[item.key]} />
+              </CheckboxContainer>
+              <DataContent>
+                <DataLabel>{item.label}</DataLabel>
+                <DataDescription>{item.description}</DataDescription>
+              </DataContent>
+            </DataItem>
+          ))}
+        </DataList>
+        <ShareButton onClick={handleShareData}>
+          Share Selected Data
+        </ShareButton>
+      </DataSharingContainer>
+    );
+  }
+
+  if (step > 0) {
     return (
       <ProcessingContainer>
         <SecurityBadge>Secure Connection</SecurityBadge>
-        <ProcessingTitle>Verifying Your Request</ProcessingTitle>
+        <ProcessingTitle>ABC Bank Authentication</ProcessingTitle>
         <StepsList>
-          {steps.map((step, index) => (
+          {steps.map((stepItem, index) => (
             <StepItem 
               key={index}
-              $completed={processingStep > index + 1}
-              $active={processingStep === index + 1}
+              $completed={step > index}
+              $active={step === index + 1}
             >
               <StepNumber 
-                $completed={processingStep > index + 1}
-                $active={processingStep === index + 1}
+                $completed={step > index}
+                $active={step === index + 1}
                 $number={index + 1}
               />
               <StepContent>
                 <StepTitle 
-                  $completed={processingStep > index + 1}
-                  $active={processingStep === index + 1}
+                  $completed={step > index}
+                  $active={step === index + 1}
                 >
-                  {step.title}
+                  {stepItem.title}
                 </StepTitle>
-                <StepDescription>{step.description}</StepDescription>
-                {processingStep === index + 1 && <ProgressIndicator />}
+                <StepDescription>{stepItem.description}</StepDescription>
+                {step === index + 1 && <ProgressIndicator />}
               </StepContent>
             </StepItem>
           ))}
         </StepsList>
+        {step > 3 && (
+          <CompletedMessage>All checks completed successfully</CompletedMessage>
+        )}
       </ProcessingContainer>
     );
   }
