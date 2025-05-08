@@ -622,15 +622,35 @@ const QRScanner = ({ onScanComplete }) => {
 
   const verifyPin = () => {
     const enteredPin = pin.join('');
+    console.log('Entered PIN:', enteredPin);
+    
+    // For testing: use default PIN 1234 if no stored PINs
+    const DEFAULT_TEST_PIN = '1234';
+    
     // Get stored pins from localStorage
-    const storedUsers = JSON.parse(localStorage.getItem('userPins')) || [];
-    const matchedUser = storedUsers.find(user => user.pin === enteredPin);
+    const storedPinsJson = localStorage.getItem('userPins');
+    console.log('Stored PINs:', storedPinsJson);
+    
+    let isValidPin = false;
+    
+    if (!storedPinsJson) {
+      // If no stored PINs, use default test PIN
+      console.log('Using default test PIN');
+      isValidPin = enteredPin === DEFAULT_TEST_PIN;
+    } else {
+      // If we have stored PINs, check against them
+      const storedUsers = JSON.parse(storedPinsJson);
+      const matchedUser = storedUsers.find(user => user.pin === enteredPin);
+      isValidPin = !!matchedUser;
+    }
 
-    if (matchedUser) {
+    if (isValidPin) {
+      console.log('PIN verified successfully');
       setShowPinVerification(false);
       setShowDataSharing(true);
       setPinError('');
     } else {
+      console.log('Invalid PIN');
       setPinError('Incorrect PIN. Please try again.');
       setPin(['', '', '', '']);
       pinInputRefs[0].current.focus();
@@ -639,9 +659,14 @@ const QRScanner = ({ onScanComplete }) => {
 
   const handleShareData = () => {
     if (onScanComplete && decodedTextRef.current) {
-      onScanComplete({
+      const sharedDataPayload = {
         qrData: decodedTextRef.current,
         sharedData: selectedData
+      };
+      // Pass the stringified data with a type indicator
+      onScanComplete({
+        type: 'SHARED_DATA',
+        data: sharedDataPayload
       });
     }
   };

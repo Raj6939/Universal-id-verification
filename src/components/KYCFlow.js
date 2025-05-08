@@ -488,15 +488,29 @@ const KYCFlow = () => {
         if (!scannedQR) {
           return <QRScanner onScanComplete={setScannedQR} />;
         }
-        // Placeholder for next step after QR scan
         return (
           <CompletionCard>
             <CompletionIcon>✓</CompletionIcon>
-            <CompletionTitle>QR Scanned</CompletionTitle>
+            <CompletionTitle>Data Shared Successfully</CompletionTitle>
             <CompletionText>
-              QR Data: {scannedQR}
+              Your data has been securely shared with ABC Bank.
             </CompletionText>
-            {/* Add PIN entry or data selection here as next step */}
+            
+            <QRCodeContainer>
+              <QRCodeSVG 
+                value={JSON.stringify(scannedQR.data)}
+                size={200}
+                bgColor={"#ffffff"}
+                fgColor={"#26c6da"}
+                level={"L"}
+                includeMargin={false}
+              />
+              <QRLabel>Shared Data QR Code</QRLabel>
+            </QRCodeContainer>
+            
+            <InfoText>
+              Transaction ID: {scannedQR.data?.qrData || 'N/A'}
+            </InfoText>
           </CompletionCard>
         );
       default:
