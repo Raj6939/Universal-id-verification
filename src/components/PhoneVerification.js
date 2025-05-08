@@ -181,21 +181,6 @@ const StatusWrapper = styled.div`
   width: 100%;
 `;
 
-const LoadingSpinnerAnimation = keyframes`
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-`;
-
-const LoadingSpinnerComponent = styled.div`
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  border-top-color: white;
-  animation: ${LoadingSpinnerAnimation} 0.8s linear infinite;
-  margin-left: 12px;
-`;
-
 const SuccessMessage = styled.div`
   color: #2e7d32;
   font-size: 0.9rem;
@@ -375,7 +360,6 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
           <StatusWrapper>
             <ProcessingMessage>
               Verifying your identity...
-              <LoadingSpinnerComponent />
             </ProcessingMessage>
           </StatusWrapper>
         )}
@@ -394,16 +378,7 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
           onClick={handleVerifyOtp}
           disabled={!isOtpComplete || isVerifying || success || isProcessing}
         >
-          {isVerifying || isProcessing ? (
-            <>
-              Verifying
-              <LoadingSpinnerComponent />
-            </>
-          ) : success ? (
-            "Verified"
-          ) : (
-            "Verify"
-          )}
+          {isVerifying || isProcessing ? "Verifying" : success ? "Verified" : "Verify"}
         </Button>
       </Content>
     </Container>

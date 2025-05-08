@@ -188,9 +188,9 @@ const ScanButton = styled.button`
 const SelectiveDisclosureCard = styled.div`
   padding: 2.5rem;
   background: white;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  margin-top: 1rem;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
   max-width: 480px;
   width: 100%;
 `;
@@ -276,36 +276,182 @@ const ShareButton = styled.button`
   }
 `;
 
+const PinVerificationCard = styled.div`
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem;
+  background-color: white;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  animation: ${fadeIn} 0.5s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
+
 const PinInputContainer = styled.div`
   display: flex;
   gap: 1rem;
-  justify-content: center;
   margin: 2rem 0;
 `;
 
-const PinInput = styled.input`
-  width: 50px;
-  height: 60px;
-  border: 2px solid ${props => props.$error ? '#f56565' : '#e2e8f0'};
-  border-radius: 12px;
-  font-size: 1.5rem;
-  text-align: center;
-  background: ${props => props.$error ? '#fff5f5' : 'white'};
-  outline: none;
+const PinDigit = styled.div`
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 2px solid ${props => props.error ? '#f44336' : props.filled ? '#26c6da' : '#e2e8f0'};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: ${props => props.error ? '#f44336' : '#333'};
+  background-color: ${props => props.active ? 'rgba(38, 198, 218, 0.05)' : 'white'};
+  box-shadow: ${props => props.active ? '0 0 0 2px rgba(38, 198, 218, 0.2)' : 'none'};
   transition: all 0.2s ease;
-
-  &:focus {
-    border-color: #26c6da;
-    box-shadow: 0 0 0 3px rgba(38, 198, 218, 0.2);
+  
+  @media (max-width: 480px) {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
   }
 `;
 
-const PinVerificationCard = styled.div`
-  padding: 2rem;
-  background: white;
+const Keyboard = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 1.5rem;
+`;
+
+const Key = styled.button`
+  background-color: white;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background-color: rgba(38, 198, 218, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(38, 198, 218, 0.1);
+  }
+
+  &:active {
+    transform: translateY(0);
+    background-color: rgba(38, 198, 218, 0.1);
+  }
+`;
+
+const DeleteKey = styled(Key)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg {
+    width: 24px;
+    height: 24px;
+    color: #333;
+  }
+`;
+
+const ErrorMessage = styled.div`
+  color: #f44336;
+  font-size: 0.9rem;
   text-align: center;
+  margin-top: 1rem;
+  animation: ${fadeIn} 0.3s ease-out;
+  font-weight: 500;
+`;
+
+const StepIndicator = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+`;
+
+const Step = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  position: relative;
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: calc(50% + 20px);
+    width: calc(100% - 40px);
+    height: 2px;
+    background-color: ${props => props.completed ? '#26c6da' : '#e2e8f0'};
+  }
+`;
+
+const StepCircle = styled.div`
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: ${props => props.completed ? '#26c6da' : props.active ? 'white' : '#e2e8f0'};
+  border: 2px solid ${props => props.completed || props.active ? '#26c6da' : '#e2e8f0'};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ${props => props.completed ? 'white' : props.active ? '#26c6da' : '#94a3b8'};
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 1;
+`;
+
+const StepLabel = styled.span`
+  font-size: 0.85rem;
+  color: ${props => props.active ? '#26c6da' : '#64748b'};
+  font-weight: ${props => props.active ? '500' : '400'};
+`;
+
+const SuccessScreen = styled.div`
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  animation: ${fadeIn} 0.5s ease-out;
+`;
+
+const SuccessIcon = styled.div`
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #26c6da;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.75rem;
+  font-size: 1.8rem;
+  box-shadow: 0 10px 25px rgba(38, 198, 218, 0.2);
+`;
+
+const HomeButton = styled(ScanButton)`
+  margin-top: 2rem;
 `;
 
 const LoadingOverlay = styled.div`
@@ -314,21 +460,21 @@ const LoadingOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.9);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   z-index: 1000;
 `;
 
 const LoadingSpinner = styled.div`
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   border: 3px solid #f3f3f3;
   border-top: 3px solid #26c6da;
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  
+
   @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -337,55 +483,76 @@ const LoadingSpinner = styled.div`
 
 const NotificationToast = styled.div`
   position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: ${props => props.$type === 'success' ? '#4ade80' : '#ef4444'};
+  top: 20px;
+  right: 20px;
+  padding: 1rem 1.5rem;
+  background-color: ${props => props.$type === 'error' ? '#f44336' : '#4caf50'};
   color: white;
-  padding: 1rem 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  animation: slideUp 0.3s ease;
-
-  @keyframes slideUp {
-    from { transform: translate(-50%, 100%); }
-    to { transform: translate(-50%, 0); }
-  }
-`;
-
-const SuccessScreen = styled(CompletionCard)`
-  text-align: center;
-  margin: 2rem auto;
-`;
-
-const SuccessIcon = styled(CompletionIcon)`
-  background-color: #4ade80;
-  box-shadow: 0 10px 25px rgba(74, 222, 128, 0.2);
-`;
-
-const HomeButton = styled.button`
-  background-color: #26c6da;
-  color: white;
-  padding: 1rem 2rem;
-  border: none;
   border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: ${fadeIn} 0.3s ease-out;
+`;
+
+const ModernCheckbox = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: white;
+  border-radius: 16px;
+  border: 1.5px solid #e2e8f0;
+  margin-bottom: 1rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(38, 198, 218, 0.2);
-  margin-top: 1.5rem;
+  transition: all 0.2s ease;
 
   &:hover {
-    background-color: #00bcd4;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(38, 198, 218, 0.3);
+    border-color: #26c6da;
+    background-color: rgba(38, 198, 218, 0.02);
   }
+
+  &:active {
+    transform: scale(0.995);
+  }
+`;
+
+const CheckboxIndicator = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid ${props => props.$checked ? '#26c6da' : '#e2e8f0'};
+  background: ${props => props.$checked ? '#26c6da' : 'white'};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &::after {
+    content: '✓';
+    color: white;
+    font-size: 14px;
+    opacity: ${props => props.$checked ? 1 : 0};
+  }
+`;
+
+const CheckboxContent = styled.div`
+  flex: 1;
+`;
+
+const CheckboxLabel = styled.div`
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 0.25rem;
+`;
+
+const CheckboxDescription = styled.div`
+  font-size: 0.9rem;
+  color: #64748b;
 `;
 
 const KYCFlow = () => {
-  const [flow, setFlow] = useState('initial'); // 'initial', 'register', 'share'
+  const [flow, setFlow] = useState('initial');
   const [currentStep, setCurrentStep] = useState(0);
   const [faceImage, setFaceImage] = useState(null);
   const [dateOfBirth, setDateOfBirth] = useState(null);
@@ -410,13 +577,13 @@ const KYCFlow = () => {
   const [selectedAttributes, setSelectedAttributes] = useState([]);
   const [clientId, setClientId] = useState(null);
   const [enteredPin, setEnteredPin] = useState(['', '', '', '']);
-  const pinInputRefs = [useRef(), useRef(), useRef(), useRef()];
-  const [isLoading, setIsLoading] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [error, setError] = useState(false);
 
   const steps = ['Liveness Check', 'Personal Info', 'Verify Phone', 'KYC Verification', 'Digital ID', 'Confirm Data', 'Setup PIN', 'Complete'];
+  const shareSteps = ['Scan QR', 'Verify PIN', 'Select Data', 'Complete'];
 
   useEffect(() => {
-    // Initialize WebSocket connection
     const websocket = new WebSocket(config.websocketUrl);
     
     websocket.onopen = () => {
@@ -463,10 +630,10 @@ const KYCFlow = () => {
     setDateOfBirth(dob);
     setPhoneNumber(phone);
     setAddress({
-        streetAddress: "123 Tech Park Avenue",
-        city: "San Francisco",
-        stateProvince: "CA",
-        postalCode: "94105"
+      streetAddress: "123 Tech Park Avenue",
+      city: "San Francisco",
+      stateProvince: "CA",
+      postalCode: "94105"
     });
     setProcessingPhone(true);
   };
@@ -478,24 +645,19 @@ const KYCFlow = () => {
 
   const handlePhoneVerified = async () => {
     try {
-      console.log("1. Starting phone verification");
       setLoading(true);
-      
       const verifyData = {
-        testMode:true,
+        testMode: true,
         checks: ["prefill"],
         country: "USA",
         userConsent: true,
         clientReference: "test7",
         ssn: "123-45-6789",
-        phoneNumber:"+12506581904",
-        emailLimit:2,
-        addressLimit:2      
-  }
+        phoneNumber: "+12506581904",
+        emailLimit: 2,
+        addressLimit: 2
+      };
       const response = await apiService.post('/verify', verifyData);
-      console.log("2. API Response received:", response);
-      
-      // Store only the details part of the response
       const { details } = response;
       setKycData({
         name: details.person.fullName,
@@ -509,16 +671,9 @@ const KYCFlow = () => {
         address: details.addresses[0],
         digitalServices: details.digitalFootPrint
       });
-
-
-      
-      
-      console.log("3. KYC Data stored:", details);
-      
       setPhoneVerified(true);
       setCurrentStep(3);
     } catch (error) {
-      console.log("ERROR occurred during verification:", error);
       console.error('Verification API error:', error.response?.data || error);
       setNotification({
         show: true,
@@ -527,7 +682,6 @@ const KYCFlow = () => {
       });
     } finally {
       setLoading(false);
-      console.log("4. Verification process completed");
     }
   };
 
@@ -545,13 +699,11 @@ const KYCFlow = () => {
   const handleDataConfirmed = () => {
     setCurrentStep(5);
   };
-  
+
   const handlePinSetup = (setupPin) => {
     setPin(setupPin);
     const id = generateVerificationId();
     setVerificationId(id);
-    
-    // Call handleSubmit with all the collected user data
     handleSubmit({
       pin: setupPin,
       lastName: kycData?.name,
@@ -570,7 +722,6 @@ const KYCFlow = () => {
   const handleSubmit = async (userData) => {
     setLoading(true);
     try {
-      // Prepare the credential issuance request
       const url = config.subdomain + "/api/v1/credential/issue";
       const body = {
         schemaId: config.schemaID,
@@ -605,7 +756,6 @@ const KYCFlow = () => {
       const data = await response.json();
       const vcID = data.credentialDocument.id;
       
-      // Store only essential user data in Firebase
       const userPinData = {
         pin: userData.pin,
         lastName: userData.lastName,
@@ -621,8 +771,6 @@ const KYCFlow = () => {
         message: "User Registration Completed",
         type: 'success'
       });
-
-      console.log("Registration completed with vcID:", vcID);
       
       const id = generateVerificationId();
       setVerificationId(id);
@@ -656,7 +804,7 @@ const KYCFlow = () => {
 
       setCredentialData(result.credentialData);
       setClientId(scannedQR?.clientId);
-      setCurrentStep(6); // New step for selective disclosure
+      setCurrentStep(6);
 
     } catch (error) {
       setNotification({
@@ -682,36 +830,26 @@ const KYCFlow = () => {
       return;
     }
 
-    setIsLoading(true);
+    setLoading(true);
     try {
       if (ws && ws.readyState === WebSocket.OPEN) {
-        console.log("WebSocket is connected");
         const sharedData = {};
         selectedAttributes.forEach(attr => {
           sharedData[attr] = credentialData[attr];
         });
 
         const qrDataObj = typeof scannedQR === 'string' ? JSON.parse(scannedQR) : scannedQR;
-        
         ws.send(JSON.stringify({
           type: "shareData",
           payload: sharedData,
           clientId: qrDataObj.clientId
         }));
-
-        console.log("Shared data via WebSocket:", sharedData);
         
-        // Wait for 3 seconds to show loading state
         await new Promise(resolve => setTimeout(resolve, 3000));
-        
-        // Show success screen
-        setCurrentStep(8); // New step for success screen
-        
-        // Reset states
+        setCurrentStep(8);
         setSelectedAttributes([]);
         setCredentialData(null);
         
-        // Auto-return to home after 5 seconds
         setTimeout(() => {
           setFlow('initial');
           setCurrentStep(0);
@@ -724,7 +862,7 @@ const KYCFlow = () => {
       console.error("Share error:", error);
       showNotification(error.message || "Failed to share data", "error");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
@@ -737,12 +875,10 @@ const KYCFlow = () => {
     newPin[index] = value;
     setEnteredPin(newPin);
 
-    // Auto-focus next input
     if (value && index < 3) {
-      pinInputRefs[index + 1].current.focus();
+      setActiveIndex(index + 1);
     }
 
-    // If this is the last PIN digit and all digits are filled
     if (index === 3 && value && !newPin.includes('')) {
       handleVerifyPin(newPin.join(''));
     }
@@ -750,7 +886,7 @@ const KYCFlow = () => {
 
   const handlePinKeyDown = (index, e) => {
     if (e.key === 'Backspace' && !enteredPin[index] && index > 0) {
-      pinInputRefs[index - 1].current.focus();
+      setActiveIndex(index - 1);
     }
   };
 
@@ -805,26 +941,10 @@ const KYCFlow = () => {
                 <CompletionText>
                   Your Digital ID has been created successfully. You can now share it securely.
                 </CompletionText>
-                
-                <ScanButton 
-                  onClick={() => {
-                    setFlow('share');
-                    setCurrentStep(0);
-                  }}
-                  style={{
-                    backgroundColor: '#26c6da',
-                    color: 'white',
-                    padding: '1rem 2rem',
-                    borderRadius: '12px',
-                    border: 'none',
-                    fontSize: '1rem',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 12px rgba(38, 198, 218, 0.2)',
-                    transition: 'all 0.2s ease',
-                    marginTop: '2rem'
-                  }}
-                >
+                <ScanButton onClick={() => {
+                  setFlow('share');
+                  setCurrentStep(0);
+                }}>
                   Share Verifiable Identity
                 </ScanButton>
               </CompletionCard>
@@ -834,64 +954,161 @@ const KYCFlow = () => {
         }
       case 'share':
         if (!scannedQR) {
-          return <QRScanner onScanComplete={(qrData) => {
-            setScannedQR(qrData);
-            handleVerifyPin("1234");
-          }} />;
-        }
-        if (currentStep === 8) {
           return (
-            <SuccessScreen>
-              <SuccessIcon>✓</SuccessIcon>
-              <CompletionTitle>Data Shared Successfully!</CompletionTitle>
-              <CompletionText>
-                Your information has been securely shared. Returning to home...
-              </CompletionText>
-              <HomeButton onClick={() => {
-                setFlow('initial');
-                setCurrentStep(0);
-                setScannedQR(null);
-              }}>
-                Return to Home
-              </HomeButton>
-            </SuccessScreen>
+            <>
+              <Header>
+                <Title>{shareSteps[0]}</Title>
+                <Subtitle>Scan the QR code to share your verified identity</Subtitle>
+              </Header>
+              <ProgressWrapper>
+                <ProgressIndicator 
+                  currentStep={1}
+                  totalSteps={4}
+                  labels={shareSteps}
+                />
+              </ProgressWrapper>
+              <QRScanner onScanComplete={(qrData) => {
+                setScannedQR(qrData);
+                setCurrentStep(1);
+              }} />
+            </>
           );
         }
-        return (
-          <SelectiveDisclosureCard>
-            <Title>Share Your Information</Title>
-            <Subtitle>Select the information you'd like to share</Subtitle>
-            
-            <CheckboxList>
-              {credentialData && Object.entries(credentialData).map(([key, value]) => (
-                <CheckboxItem key={key}>
-                  <input
-                    type="checkbox"
-                    checked={selectedAttributes.includes(key)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedAttributes([...selectedAttributes, key]);
-                      } else {
-                        setSelectedAttributes(selectedAttributes.filter(attr => attr !== key));
-                      }
-                    }}
-                  />
-                  <div>
-                    <strong>{key}</strong>
-                    <div style={{ fontSize: '0.9rem', color: '#64748b' }}>{value}</div>
-                  </div>
-                </CheckboxItem>
-              ))}
-            </CheckboxList>
+        
+        if (currentStep === 1) {
+          return (
+            <>
+              <Header>
+                <Title>Verify PIN</Title>
+                <Subtitle>Enter your PIN to verify your identity</Subtitle>
+              </Header>
+              
+              <ProgressWrapper>
+                <ProgressIndicator 
+                  currentStep={2}
+                  totalSteps={4}
+                  labels={shareSteps}
+                />
+              </ProgressWrapper>
 
-            <ShareButton
-              onClick={handleShareSelected}
-              disabled={!credentialData || selectedAttributes.length === 0}
-            >
-              {selectedAttributes.length === 0 ? 'Select Information to Share' : `Share ${selectedAttributes.length} Selected Items`}
-            </ShareButton>
-          </SelectiveDisclosureCard>
-        );
+              <PinVerificationCard>
+                <PinInputContainer>
+                  {enteredPin.map((digit, index) => (
+                    <PinDigit 
+                      key={index}
+                      active={index === activeIndex}
+                      filled={Boolean(digit)}
+                      error={Boolean(error)}
+                    >
+                      {digit}
+                    </PinDigit>
+                  ))}
+                </PinInputContainer>
+                
+                {error && <ErrorMessage>{error}</ErrorMessage>}
+                
+                <Keyboard>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
+                    <Key 
+                      key={num} 
+                      onClick={() => handlePinInputChange(activeIndex, String(num))}
+                    >
+                      {num}
+                    </Key>
+                  ))}
+                  <Key onClick={() => handlePinInputChange(activeIndex, '0')}>0</Key>
+                  <DeleteKey onClick={() => {
+                    if (activeIndex > 0) {
+                      const newPin = [...enteredPin];
+                      newPin[activeIndex - 1] = '';
+                      setEnteredPin(newPin);
+                      setActiveIndex(activeIndex - 1);
+                    }
+                  }}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H7.07L2.4 12l4.66-7H22v14zm-11.59-2L14 13.41 17.59 17 19 15.59 15.41 12 19 8.41 17.59 7 14 10.59 10.41 7 9 8.41 12.59 12 9 15.59 10.41 17z" fill="currentColor"/>
+                    </svg>
+                  </DeleteKey>
+                </Keyboard>
+              </PinVerificationCard>
+            </>
+          );
+        }
+
+        if (currentStep === 6) {
+          return (
+            <>
+              <Header>
+                <Title>{shareSteps[2]}</Title>
+                <Subtitle>Select the information you want to share</Subtitle>
+              </Header>
+              <ProgressWrapper>
+                <ProgressIndicator 
+                  currentStep={3}
+                  totalSteps={4}
+                  labels={shareSteps}
+                />
+              </ProgressWrapper>
+              <SelectiveDisclosureCard>
+                {credentialData && Object.entries(credentialData).map(([key, value]) => (
+                  <ModernCheckbox key={key} onClick={() => {
+                    if (selectedAttributes.includes(key)) {
+                      setSelectedAttributes(selectedAttributes.filter(attr => attr !== key));
+                    } else {
+                      setSelectedAttributes([...selectedAttributes, key]);
+                    }
+                  }}>
+                    <CheckboxIndicator $checked={selectedAttributes.includes(key)} />
+                    <CheckboxContent>
+                      <CheckboxLabel>{key}</CheckboxLabel>
+                      <CheckboxDescription>{value}</CheckboxDescription>
+                    </CheckboxContent>
+                  </ModernCheckbox>
+                ))}
+
+                <ShareButton
+                  onClick={handleShareSelected}
+                  disabled={!credentialData || selectedAttributes.length === 0}
+                >
+                  {selectedAttributes.length === 0 ? 'Select Information to Share' : `Share ${selectedAttributes.length} Selected Items`}
+                </ShareButton>
+              </SelectiveDisclosureCard>
+            </>
+          );
+        }
+
+        if (currentStep === 8) {
+          return (
+            <>
+              <Header>
+                <Title>{shareSteps[3]}</Title>
+                <Subtitle>Your information has been shared successfully</Subtitle>
+              </Header>
+              <ProgressWrapper>
+                <ProgressIndicator 
+                  currentStep={4}
+                  totalSteps={4}
+                  labels={shareSteps}
+                />
+              </ProgressWrapper>
+              <SuccessScreen>
+                <SuccessIcon>✓</SuccessIcon>
+                <CompletionTitle>Data Shared Successfully!</CompletionTitle>
+                <CompletionText>
+                  Your information has been securely shared. Returning to home...
+                </CompletionText>
+                <HomeButton onClick={() => {
+                  setFlow('initial');
+                  setCurrentStep(0);
+                  setScannedQR(null);
+                }}>
+                  Return to Home
+                </HomeButton>
+              </SuccessScreen>
+            </>
+          );
+        }
+        return null;
       default:
         return null;
     }
@@ -901,7 +1118,7 @@ const KYCFlow = () => {
 
   return (
     <Container>
-      {isLoading && (
+      {loading && flow !== 'initial' && (
         <LoadingOverlay>
           <LoadingSpinner />
         </LoadingOverlay>
@@ -942,6 +1159,4 @@ const KYCFlow = () => {
   );
 };
 
-export default KYCFlow; 
-
-//prod
+export default KYCFlow;

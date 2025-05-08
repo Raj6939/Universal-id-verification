@@ -43,7 +43,7 @@ const CameraContainer = styled.div`
   border-radius: 32px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
-  background-color: #f0f0f0;
+  background-color: #000;
   margin-bottom: 2rem;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   transform: ${({ isCapturing }) => isCapturing ? 'scale(1.02)' : 'scale(1)'};
@@ -67,6 +67,7 @@ const StyledWebcam = styled(Webcam)`
   height: 100%;
   object-fit: cover;
   border-radius: 32px;
+  transform: scale(1.01); // Slight scale to prevent white edges
 `;
 
 const CapturedImageContainer = styled.div`
@@ -92,41 +93,74 @@ const FaceFrame = styled.div`
   transform: translate(-50%, -50%);
   width: 70%;
   height: 70%;
-  border: 2px solid rgba(255, 255, 255, 0.8);
+  border: 3px solid rgba(255, 255, 255, 0.95);
   border-radius: 50%;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.15);
   z-index: 2;
+  transition: all 0.3s ease;
   
-  ${({ isDetected }) => isDetected && `
-    border-color: rgba(0, 0, 0, 0.9);
-    box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.25), 0 0 30px rgba(255, 255, 255, 0.6) inset;
-  `}
-
-  &:after {
+  &:before {
     content: '';
     position: absolute;
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
+    top: -8px;
+    left: -8px;
+    right: -8px;
+    bottom: -8px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    opacity: ${({ isDetected }) => isDetected ? 1 : 0};
-    transition: opacity 0.5s ease;
   }
+
+  ${({ isDetected }) => isDetected && `
+    border-color: #26c6da;
+    &:before {
+      border-color: rgba(38, 198, 218, 0.6);
+    }
+  `}
+`;
+
+const BlurOverlay = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: blur(8px);
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.1);
+
+  mask: radial-gradient(
+    transparent 0%,
+    transparent calc(35% - 2px),
+    black calc(35% - 1px),
+    black 35%,
+    transparent calc(35% + 1px),
+    transparent 100%
+  );
+  -webkit-mask: radial-gradient(
+    transparent 0%,
+    transparent calc(35% - 2px),
+    black calc(35% - 1px),
+    black 35%,
+    transparent calc(35% + 1px),
+    transparent 100%
+  );
 `;
 
 const ScanningLine = styled.div`
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 15%;
+  right: 15%;
   height: 2px;
-  background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(38, 198, 218, 0.8) 50%,
+    transparent 100%
+  );
   z-index: 3;
-  animation: ${scanAnimation} 1.5s linear infinite;
+  animation: ${scanAnimation} 2s linear infinite;
   opacity: ${({ isActive }) => (isActive ? 1 : 0)};
   transition: opacity 0.3s ease;
+  box-shadow: 0 0 10px rgba(38, 198, 218, 0.4);
 `;
 
 const Instructions = styled.div`
@@ -311,6 +345,7 @@ const FaceMapping = ({ onComplete }) => {
           {capturedImage && <CapturedImage src={capturedImage} alt="Captured" />}
         </CapturedImageContainer>
         
+        <BlurOverlay />
         <FaceFrame isDetected={faceDetected} />
         <ScanningLine isActive={isCapturing} />
       </CameraContainer>

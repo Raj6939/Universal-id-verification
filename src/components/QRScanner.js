@@ -758,9 +758,23 @@ const QRScanner = ({ onScanComplete }) => {
           async (decodedText) => {
             if (!hasScannedRef.current) {
               console.log("QR Code scanned:", decodedText);
+              
               hasScannedRef.current = true;
               await stopScanner();
               decodedTextRef.current = decodedText;
+              
+              // Call onScanComplete with the decoded text
+              if (onScanComplete) {
+                try {
+                  // Try to parse the QR data as JSON
+                  const qrData = JSON.parse(decodedText);
+                  onScanComplete(qrData);
+                } catch (e) {
+                  // If not valid JSON, pass the raw text
+                  onScanComplete(decodedText);
+                }
+              }
+              
               setStep(1);
             }
           },

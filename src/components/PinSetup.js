@@ -256,11 +256,6 @@ const LoadingSpinner = styled.div`
   border-radius: 50%;
   margin: 1rem auto;
   animation: spin 1s linear infinite;
-  
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
 `;
 
 const PinSetup = ({ onComplete }) => {
