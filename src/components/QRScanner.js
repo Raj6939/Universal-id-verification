@@ -594,6 +594,9 @@ const QRScanner = ({ onScanComplete }) => {
   const [loading, setLoading] = useState(false);
   const [lastName, setLastName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [address, setAddress] = useState('');
+  const [nationalID, setNationalID] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [faceData, setFaceData] = useState('');
 
   const handleCheckboxChange = (key) => {
@@ -808,6 +811,13 @@ const QRScanner = ({ onScanComplete }) => {
   const submitData = async () => {
     try {
       setLoading(true);
+      console.log("Hi i am submitData");
+      console.log(lastName);
+      console.log(phoneNumber);
+      console.log(faceData);
+      console.log(address);
+      // console.log(nationalID);
+      console.log(birthDate);
       const url = config.subdomain + "/api/v1/credential/issue";
       const body = {
         schemaId: config.schemaID,
@@ -817,7 +827,10 @@ const QRScanner = ({ onScanComplete }) => {
         fields: {
           lastName: lastName,
           phoneNumber: phoneNumber,
-          faceData: faceData
+          faceData: faceData,
+          address: address.streetAddress,
+          // nationalID: nationalID,
+          birthDate: birthDate
         },
         namespace: "testnet",
         verificationMethodId: "did:hid:testnet:036d6edb-d4ae-4df5-9369-d5ff5598061e#key-1",
@@ -849,6 +862,9 @@ const QRScanner = ({ onScanComplete }) => {
         phoneNumber: phoneNumber,
         did: config.subDid,
         faceData: faceData,
+        // address: address.streetAddress,
+        // nationalID: nationalID,
+        // birthDate: birthDate,
         vcID: data.credentialDocument.id
       };
 
@@ -869,6 +885,9 @@ const QRScanner = ({ onScanComplete }) => {
       setLastName('');
       setPhoneNumber('');
       setFaceData('');
+      // setAddress('');
+      // setNationalID('');
+      // setBirthDate('');
       setStep(1);
     } catch (error) {
       console.error("Error issuing credential:", error);
