@@ -788,11 +788,7 @@ const KYCFlow = () => {
 
       await saveUserData(userPinData);
 
-      setNotification({
-        show: true,
-        message: "User Registration Completed",
-        type: 'success'
-      });
+      showNotification("User Registration Completed", 'success');
       
       const id = generateVerificationId();
       setVerificationId(id);
