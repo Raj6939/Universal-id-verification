@@ -481,19 +481,6 @@ const LoadingSpinner = styled.div`
   }
 `;
 
-const NotificationToast = styled.div`
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 1rem 1.5rem;
-  background-color: ${props => props.$type === 'error' ? '#f44336' : '#4caf50'};
-  color: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
-  animation: ${fadeIn} 0.3s ease-out;
-`;
-
 const ModernCheckbox = styled.div`
   display: flex;
   align-items: center;
@@ -551,6 +538,49 @@ const CheckboxDescription = styled.div`
   color: #64748b;
 `;
 
+const VerifyButton = styled.button`
+  background-color: #26c6da;
+  color: white;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 2rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(38, 198, 218, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  &:hover:not(:disabled) {
+    background-color: #00bcd4;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(38, 198, 218, 0.3);
+  }
+
+  &:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+`;
+
+const ButtonSpinner = styled.div`
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.8s linear infinite;
+  margin-left: 8px;
+`;
+
 const KYCFlow = () => {
   const [flow, setFlow] = useState('initial');
   const [currentStep, setCurrentStep] = useState(0);
@@ -558,8 +588,6 @@ const KYCFlow = () => {
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState(null);
   const [address, setAddress] = useState(null);
-  // const [nationalID, setNationalID] = useState(null);
-  // const [birthDate, setBirthDate] = useState(null);
   const [processingPhone, setProcessingPhone] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [verifyingKYCData, setVerifyingKYCData] = useState(false);
@@ -568,11 +596,6 @@ const KYCFlow = () => {
   const [pin, setPin] = useState(null);
   const [verificationId, setVerificationId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [notification, setNotification] = useState({
-    show: false,
-    message: '',
-    type: 'success'
-  });
   const [ws, setWs] = useState(null);
   const [scannedQR, setScannedQR] = useState(null);
   const [credentialData, setCredentialData] = useState(null);
@@ -630,8 +653,6 @@ const KYCFlow = () => {
 
   const handlePersonalInfoComplete = (dob, phone, addressData) => {
     setDateOfBirth(dob);
-    // setNationalID(addressData.nationalID);
-    // setBirthDate(addressData.birthDate);
     setAddress(addressData);
     setPhoneNumber(phone);
     setAddress({
@@ -649,8 +670,8 @@ const KYCFlow = () => {
   };
 
   const handlePhoneVerified = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       const verifyData = {
         testMode: true,
         checks: ["prefill"],
@@ -682,11 +703,7 @@ const KYCFlow = () => {
       setCurrentStep(3);
     } catch (error) {
       console.error('Verification API error:', error.response?.data || error);
-      setNotification({
-        show: true,
-        message: 'Error during verification. Please try again.',
-        type: 'error'
-      });
+      setError('Error during verification. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -719,9 +736,6 @@ const KYCFlow = () => {
       lastName: kycData?.name,
       phoneNumber: phoneNumber,
       faceData: faceImage,
-      // address: address,
-      // nationalID: kycData?.address?.nationalID,
-      // birthDate: kycData?.address?.birthDate,
       kycData: kycData
     });
   };
@@ -739,8 +753,6 @@ const KYCFlow = () => {
       console.log(userData);
       console.log(faceImage);
       console.log(address);
-      // console.log(nationalID);
-      // console.log(birthDate);
       const url = config.subdomain + "/api/v1/credential/issue";
       const body = {
         schemaId: config.schemaID,
@@ -751,8 +763,6 @@ const KYCFlow = () => {
           lastName: userData.lastName,
           phoneNumber: userData.phoneNumber,
           address: userData.address,
-          // nationalID: userData.nationalID,
-          // birthDate: userData.birthDate,
           faceData: userData.faceData || faceImage
         },
         namespace: "testnet",
@@ -788,19 +798,13 @@ const KYCFlow = () => {
 
       await saveUserData(userPinData);
 
-      showNotification("User Registration Completed", 'success');
-      
       const id = generateVerificationId();
       setVerificationId(id);
       setCurrentStep(7);
 
     } catch (error) {
       console.error("Registration error:", error);
-      setNotification({
-        show: true,
-        message: "Registration failed: " + error.message,
-        type: 'error'
-      });
+      setError("Registration failed: " + error.message);
     } finally {
       setLoading(false);
     }
@@ -808,15 +812,12 @@ const KYCFlow = () => {
 
   const handleVerifyPin = async (pin) => {
     setLoading(true);
+    setError(false); 
     try {
       const result = await verifyUserPin(pin);
       
       if (!result) {
-        setNotification({
-          show: true,
-          message: "Invalid verification code",
-          type: "error"
-        });
+        setError("Invalid verification code");
         return;
       }
 
@@ -825,26 +826,16 @@ const KYCFlow = () => {
       setCurrentStep(6);
 
     } catch (error) {
-      setNotification({
-        show: true,
-        message: error.message,
-        type: 'error'
-      });
+      console.error("PIN Verification error:", error);
+      setError(error.message || "PIN verification failed. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const showNotification = (message, type = 'success') => {
-    setNotification({ show: true, message, type });
-    setTimeout(() => {
-      setNotification({ show: false, message: '', type: '' });
-    }, 3000);
-  };
-
   const handleShareSelected = async () => {
     if (!selectedAttributes.length) {
-      showNotification('Please select at least one attribute to share', 'error');
+      setError('Please select at least one attribute to share');
       return;
     }
 
@@ -878,7 +869,7 @@ const KYCFlow = () => {
       }
     } catch (error) {
       console.error("Share error:", error);
-      showNotification(error.message || "Failed to share data", "error");
+      setError(error.message || "Failed to share data");
     } finally {
       setLoading(false);
     }
@@ -1025,29 +1016,17 @@ const KYCFlow = () => {
                 
                 {error && <ErrorMessage>{error}</ErrorMessage>}
                 
-                <Keyboard>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
-                    <Key 
-                      key={num} 
-                      onClick={() => handlePinInputChange(activeIndex, String(num))}
-                    >
-                      {num}
-                    </Key>
-                  ))}
-                  <Key onClick={() => handlePinInputChange(activeIndex, '0')}>0</Key>
-                  <DeleteKey onClick={() => {
-                    if (activeIndex > 0) {
-                      const newPin = [...enteredPin];
-                      newPin[activeIndex - 1] = '';
-                      setEnteredPin(newPin);
-                      setActiveIndex(activeIndex - 1);
-                    }
-                  }}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H7.07L2.4 12l4.66-7H22v14zm-11.59-2L14 13.41 17.59 17 19 15.59 15.41 12 19 8.41 17.59 7 14 10.59 10.41 7 9 8.41 12.59 12 9 15.59 10.41 17z" fill="currentColor"/>
-                    </svg>
-                  </DeleteKey>
-                </Keyboard>
+                <VerifyButton 
+                  onClick={() => handleVerifyPin(enteredPin.join(''))}
+                  disabled={enteredPin.includes('') || loading}
+                >
+                  {loading ? (
+                    <>
+                      Verifying
+                      <ButtonSpinner />
+                    </>
+                  ) : 'Verify PIN'}
+                </VerifyButton>
               </PinVerificationCard>
             </>
           );
@@ -1086,9 +1065,16 @@ const KYCFlow = () => {
 
                 <ShareButton
                   onClick={handleShareSelected}
-                  disabled={!credentialData || selectedAttributes.length === 0}
+                  disabled={!credentialData || selectedAttributes.length === 0 || loading}
                 >
-                  {selectedAttributes.length === 0 ? 'Select Information to Share' : `Share ${selectedAttributes.length} Selected Items`}
+                  {loading ? (
+                    <>
+                      Sharing...
+                      <ButtonSpinner />
+                    </>
+                  ) : (
+                    selectedAttributes.length === 0 ? 'Select Information to Share' : `Share ${selectedAttributes.length} Selected Items`
+                  )}
                 </ShareButton>
               </SelectiveDisclosureCard>
             </>
@@ -1136,16 +1122,10 @@ const KYCFlow = () => {
 
   return (
     <Container>
-      {loading && flow !== 'initial' && (
+      {loading && (
         <LoadingOverlay>
           <LoadingSpinner />
         </LoadingOverlay>
-      )}
-      
-      {notification.show && (
-        <NotificationToast $type={notification.type}>
-          {notification.message}
-        </NotificationToast>
       )}
 
       {flow === 'register' && (
