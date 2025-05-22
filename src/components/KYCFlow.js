@@ -321,18 +321,18 @@ const PinDigit = styled.div`
 const Keyboard = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: 0.85rem;
   width: 100%;
-  max-width: 360px;
-  margin-top: 1.5rem;
+  max-width: 380px;
+  margin-top: 2rem;
 `;
 
 const Key = styled.button`
   background-color: white;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1rem 0;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: #333;
   cursor: pointer;
@@ -342,6 +342,10 @@ const Key = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 85px;
+  height: 80px;
+  margin: 0 auto;
 
   &:hover {
     background-color: rgba(38, 198, 218, 0.05);
@@ -360,8 +364,8 @@ const DeleteKey = styled(Key)`
   align-items: center;
   justify-content: center;
   svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     color: #333;
   }
 `;
@@ -1016,6 +1020,43 @@ const KYCFlow = () => {
                 
                 {error && <ErrorMessage>{error}</ErrorMessage>}
                 
+                <Keyboard>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                    <Key
+                      key={num}
+                      onClick={() => {
+                        if (activeIndex < 4) {
+                          handlePinInputChange(activeIndex, num.toString());
+                        }
+                      }}
+                    >
+                      {num}
+                    </Key>
+                  ))}
+                  <Key style={{ visibility: 'hidden' }} />
+                  <Key
+                    onClick={() => {
+                      if (activeIndex < 4) {
+                        handlePinInputChange(activeIndex, '0');
+                      }
+                    }}
+                  >
+                    0
+                  </Key>
+                  <DeleteKey
+                    onClick={() => {
+                      if (activeIndex > 0) {
+                        const newPin = [...enteredPin];
+                        newPin[activeIndex - 1] = '';
+                        setEnteredPin(newPin);
+                        setActiveIndex(activeIndex - 1);
+                      }
+                    }}
+                  >
+                    ←
+                  </DeleteKey>
+                </Keyboard>
+
                 <VerifyButton 
                   onClick={() => handleVerifyPin(enteredPin.join(''))}
                   disabled={enteredPin.includes('') || loading}
