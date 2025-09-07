@@ -298,6 +298,8 @@ const PhoneVerification = ({ phoneNumber, onComplete }) => {
     setIsVerifying(true);
     setError('');
     setIsProcessing(true);
+
+    console.log("hello");
     
     // For demo purposes, let's consider "123456" as valid OTP
     if (otpValue === '123456') {
