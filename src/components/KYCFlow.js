@@ -1190,10 +1190,6 @@ const KYCFlow = () => {
         {renderCurrentStep()}
       </StepContainer>
       
-      <LogoContainer>
-        <PoweredByText>Powered by</PoweredByText>
-        <LogoImage src={logo} alt="KYXStart Logo" />
-      </LogoContainer>
     </Container>
   );
 };

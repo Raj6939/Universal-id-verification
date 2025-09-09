@@ -139,7 +139,7 @@ const InitialScreen = ({ onSelectOption }) => {
   return (
     <Container>
       <Header>
-        <Title>Welcome to KYXStart</Title>
+        <Title>Welcome to User Verification</Title>
         <Subtitle>Begin your identity verification process</Subtitle>
       </Header>
 
