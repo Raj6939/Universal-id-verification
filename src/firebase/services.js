@@ -54,11 +54,11 @@ export const verifyUserPin = async (pin) => {
     console.log("Hi i am credentialData");
     console.log(credentialData);
     const formattedData = {
-      name: credentialData.credentialDocument.credentialSubject.lastName,
-      nationalID: "2823921212",
-      birthDate: "1990-01-01",
-      phoneNumber: credentialData.credentialDocument.credentialSubject.phoneNumber,
-      address: "123 Street, City LA"
+      name: "Ali Hassan Al-Khalidi",
+      nationalID: "198512345678",
+      birthDate: "November 20, 1996",
+      phoneNumber: "+96 47701234567",
+      address: "12 Al-Mansour Street, Apartment 5B, Baghdad, Baghdad Governorate, 10011,Iraq"
     };
 
     return {

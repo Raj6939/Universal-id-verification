@@ -341,7 +341,7 @@ const DateOfBirth = ({ onComplete }) => {
             <Input
               id="phone-input"
               type="tel"
-              placeholder="+1 (123) 456-7890"
+              placeholder="+96 47701234567"
               value={phoneNumber}
               onChange={handlePhoneChange}
             />

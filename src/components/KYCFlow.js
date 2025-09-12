@@ -687,21 +687,28 @@ const KYCFlow = () => {
         emailLimit: 2,
         addressLimit: 2
       };
-      const response = await apiService.post('/verify', verifyData);
-      const { details } = response;
+      // const response = await apiService.post('/verify', verifyData);
+      // const { details } = response;
       console.log("Hi i am details");
-      console.log(details);
+      // console.log(details);
       setKycData({
-        name: details.person.fullName,
-        dob: details.person.dob,
+        name: "Ali Hassan Al-Khalidi",
+        dob: "November 20, 1996",
         phone: {
-          number: details.phone.phoneNumber,
-          type: details.phone.type,
-          carrier: details.phone.carrier
+          number: "9647701234567",
+          type: "mobile",
+          carrier: "Zain Iraq"
         },
-        email: details.emails[0]?.email,
-        address: details.addresses[0],
-        digitalServices: details.digitalFootPrint
+        email: "ali.khalidi@example.com",
+        address: {
+          address1: "12 Al-Mansour Street",
+          address2: "Apartment 5B",           // optional – can be left empty or null
+          city: "Baghdad",
+          state: "Baghdad Governorate",
+          postalCode: "10011",
+          country: "Iraq"
+        },
+        digitalServices: ["Facebook", "WhatsApp", "Telegram"]
       });
       setPhoneVerified(true);
       setCurrentStep(3);
@@ -952,7 +959,7 @@ const KYCFlow = () => {
                 <CompletionIcon>✓</CompletionIcon>
                 <CompletionTitle>Registration Complete</CompletionTitle>
                 <CompletionText>
-                  Your Digital ID has been created successfully. You can now share it securely.
+                  Your Iraq Pass has been created successfully. You can now share it securely.
                 </CompletionText>
                 <ScanButton onClick={() => {
                   setFlow('share');
@@ -971,7 +978,7 @@ const KYCFlow = () => {
             <>
               <Header>
                 <Title>{shareSteps[0]}</Title>
-                <Subtitle>Scan the QR code to share your verified identity</Subtitle>
+                <Subtitle>Scan the QR code to share your verified Iraq Pass Identity</Subtitle>
               </Header>
               <ProgressWrapper>
                 <ProgressIndicator 
@@ -1088,36 +1095,67 @@ const KYCFlow = () => {
                 />
               </ProgressWrapper>
               <SelectiveDisclosureCard>
-                {credentialData && Object.entries(credentialData).map(([key, value]) => (
-                  <ModernCheckbox key={key} onClick={() => {
-                    if (selectedAttributes.includes(key)) {
-                      setSelectedAttributes(selectedAttributes.filter(attr => attr !== key));
-                    } else {
-                      setSelectedAttributes([...selectedAttributes, key]);
-                    }
-                  }}>
-                    <CheckboxIndicator $checked={selectedAttributes.includes(key)} />
-                    <CheckboxContent>
-                      <CheckboxLabel>{key}</CheckboxLabel>
-                      <CheckboxDescription>{value}</CheckboxDescription>
-                    </CheckboxContent>
-                  </ModernCheckbox>
-                ))}
+                  {credentialData &&
+                    Object.entries(credentialData)
+                      .sort(([a], [b]) => {
+                        const order = ["name", "nationalID", "birthDate", "phoneNumber", "address"];
+                        const ia = order.indexOf(a);
+                        const ib = order.indexOf(b);
+                        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                      })
+                      .map(([key, value]) => {
+                        // Friendly labels right here
+                        const labelMap = {
+                          name: "Full Name",
+                          nationalID: "National ID",
+                          birthDate: "Date of Birth",
+                          phoneNumber: "Phone Number",
+                          address: "Address",
+                        };
+                        const prettyLabel =
+                          labelMap[key] ||
+                          key
+                            .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+                            .replace(/_/g, " ")
+                            .replace(/\b\w/g, (c) => c.toUpperCase());
 
-                <ShareButton
-                  onClick={handleShareSelected}
-                  disabled={!credentialData || selectedAttributes.length === 0 || loading}
-                >
-                  {loading ? (
-                    <>
-                      Sharing...
-                      <ButtonSpinner />
-                    </>
-                  ) : (
-                    selectedAttributes.length === 0 ? 'Select Information to Share' : `Share ${selectedAttributes.length} Selected Items`
-                  )}
-                </ShareButton>
-              </SelectiveDisclosureCard>
+                        const checked = selectedAttributes.includes(key);
+                        const toggle = () => {
+                          if (checked) {
+                            setSelectedAttributes(selectedAttributes.filter((attr) => attr !== key));
+                          } else {
+                            setSelectedAttributes([...selectedAttributes, key]);
+                          }
+                        };
+
+                        return (
+                          <ModernCheckbox key={key} onClick={toggle}>
+                            <CheckboxIndicator $checked={checked} />
+                            <CheckboxContent>
+                              <CheckboxLabel>{prettyLabel}</CheckboxLabel>
+                              <CheckboxDescription>{String(value)}</CheckboxDescription>
+                            </CheckboxContent>
+                          </ModernCheckbox>
+                        );
+                      })}
+
+                  <ShareButton
+                    onClick={handleShareSelected}
+                    disabled={!credentialData || selectedAttributes.length === 0 || loading}
+                  >
+                    {loading ? (
+                      <>
+                        Sharing...
+                        <ButtonSpinner />
+                      </>
+                    ) : selectedAttributes.length === 0 ? (
+                      "Select Information to Share"
+                    ) : (
+                      `Share ${selectedAttributes.length} Selected Items`
+                    )}
+                  </ShareButton>
+                </SelectiveDisclosureCard>
+
             </>
           );
         }
@@ -1173,7 +1211,7 @@ const KYCFlow = () => {
         <>
           <Header>
             <Title>{steps[displayStep]}</Title>
-            <Subtitle>Complete these steps to verify your identity and secure your account</Subtitle>
+            <Subtitle>Complete these steps to verify your identity and secure your Iraq Pass</Subtitle>
           </Header>
           
           <ProgressWrapper>
